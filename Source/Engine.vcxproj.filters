@@ -10,26 +10,32 @@
     <ClCompile Include="3rdParty\imgui-docking\imgui_widgets.cpp" />
     <ClCompile Include="3rdParty\ImGuizmo\ImGuizmo.cpp" />
     <ClCompile Include="Application.cpp" />
-    <ClCompile Include="DebugDrawPass.cpp" />
+    <ClCompile Include="Passes\DebugDrawPass.cpp">
+      <Filter>Passes</Filter>
+    </ClCompile>
     <ClCompile Include="Engine.cpp" />
     <ClCompile Include="GamePad.cpp" />
     <ClCompile Include="Globals.cpp" />
-    <ClCompile Include="ImGuiPass.cpp" />
+    <ClCompile Include="Passes\ImGuiPass.cpp">
+      <Filter>Passes</Filter>
+    </ClCompile>
     <ClCompile Include="Keyboard.cpp" />
-    <ClCompile Include="ModuleInput.cpp" />
+    <ClCompile Include="Modules\ModuleInput.cpp">
+      <Filter>Modules</Filter>
+    </ClCompile>
     <ClCompile Include="Mouse.cpp" />
     <ClCompile Include="SimpleMath.cpp" />
-    <ClCompile Include="Exercices\Exercise1.cpp">
-      <Filter>Exercices</Filter>
+    <ClCompile Include="Exercises\Exercise1.cpp">
+      <Filter>Exercises</Filter>
     </ClCompile>
-    <ClCompile Include="Exercices\Exercise2.cpp">
-      <Filter>Exercices</Filter>
+    <ClCompile Include="Exercises\Exercise2.cpp">
+      <Filter>Exercises</Filter>
     </ClCompile>
-    <ClCompile Include="Exercices\Exercise3.cpp">
-      <Filter>Exercices</Filter>
+    <ClCompile Include="Exercises\Exercise3.cpp">
+      <Filter>Exercises</Filter>
     </ClCompile>
-    <ClCompile Include="Exercices\Exercise4.cpp">
-      <Filter>Exercices</Filter>
+    <ClCompile Include="Exercises\Exercise4.cpp">
+      <Filter>Exercises</Filter>
     </ClCompile>
     <ClCompile Include="Modules\ModuleD3D12.cpp">
       <Filter>Modules</Filter>
@@ -61,7 +67,9 @@
     <ClCompile Include="Modules\ModuleSampler.cpp">
       <Filter>Modules</Filter>
     </ClCompile>
-    <ClCompile Include="Clock.cpp" />
+    <ClCompile Include="Core\Clock.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="3rdParty\imgui-1.89.8\backends\imgui_impl_win32.h" />
@@ -71,33 +79,39 @@
     <ClInclude Include="3rdParty\imgui-docking\imgui_internal.h" />
     <ClInclude Include="3rdParty\ImGuizmo\ImGuizmo.h" />
     <ClInclude Include="Application.h" />
-    <ClInclude Include="DebugDrawPass.h" />
+    <ClInclude Include="Passes\DebugDrawPass.h">
+      <Filter>Passes</Filter>
+    </ClInclude>
     <ClInclude Include="debug_draw.hpp" />
     <ClInclude Include="Engine.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="GamePad.h" />
     <ClInclude Include="Globals.h" />
-    <ClInclude Include="ImGuiPass.h" />
+    <ClInclude Include="Passes\ImGuiPass.h">
+      <Filter>Passes</Filter>
+    </ClInclude>
     <ClInclude Include="Keyboard.h" />
     <ClInclude Include="Module.h" />
-    <ClInclude Include="ModuleInput.h" />
+    <ClInclude Include="Modules\ModuleInput.h">
+      <Filter>Modules</Filter>
+    </ClInclude>
     <ClInclude Include="Mouse.h" />
     <ClInclude Include="PlatformHelpers.h" />
     <ClInclude Include="ReadData.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="SimpleMath.h" />
     <ClInclude Include="targetver.h" />
-    <ClInclude Include="Exercices\Exercise1.h">
-      <Filter>Exercices</Filter>
+    <ClInclude Include="Exercises\Exercise1.h">
+      <Filter>Exercises</Filter>
     </ClInclude>
-    <ClInclude Include="Exercices\Exercise2.h">
-      <Filter>Exercices</Filter>
+    <ClInclude Include="Exercises\Exercise2.h">
+      <Filter>Exercises</Filter>
     </ClInclude>
-    <ClInclude Include="Exercices\Exercise3.h">
-      <Filter>Exercices</Filter>
+    <ClInclude Include="Exercises\Exercise3.h">
+      <Filter>Exercises</Filter>
     </ClInclude>
-    <ClInclude Include="Exercices\Exercise4.h">
-      <Filter>Exercices</Filter>
+    <ClInclude Include="Exercises\Exercise4.h">
+      <Filter>Exercises</Filter>
     </ClInclude>
     <ClInclude Include="Modules\ModuleD3D12.h">
       <Filter>Modules</Filter>
@@ -132,7 +146,9 @@
     <ClInclude Include="Modules\ModuleSampler.h">
       <Filter>Modules</Filter>
     </ClInclude>
-    <ClInclude Include="Clock.h" />
+    <ClInclude Include="Core\Clock.h">
+      <Filter>Core</Filter>
+    </ClInclude>
     <ClInclude Include="Timer.h" />
   </ItemGroup>
   <ItemGroup>
@@ -149,8 +165,14 @@
     <Filter Include="Modules">
       <UniqueIdentifier>{3a47a578-6d7d-4c5b-8e9b-d41b842e1258}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Exercices">
+    <Filter Include="Exercises">
       <UniqueIdentifier>{7c1e5f2a-94b3-4d68-a0f1-5e2b8d3c6a17}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Passes">
+      <UniqueIdentifier>{5d2c8e91-3a47-4f60-b1d8-9e7a2c4f6b03}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core">
+      <UniqueIdentifier>{c81f4a6d-7e25-49b3-a0c9-3d5e1b8f2a76}</UniqueIdentifier>
     </Filter>
     <Filter Include="Views">
       <UniqueIdentifier>{e4a9c1d2-5b7f-4c38-9d60-2f1a8b7e3c45}</UniqueIdentifier>

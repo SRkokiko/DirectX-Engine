@@ -1,7 +1,7 @@
 #include "Globals.h"
 #include "ModuleDebugDraw.h"
 
-#include "DebugDrawPass.h"
+#include "Passes/DebugDrawPass.h"
 #include "ModuleD3D12.h"
 
 ModuleDebugDraw::ModuleDebugDraw(ModuleD3D12* d3d12) : d3d12(d3d12)

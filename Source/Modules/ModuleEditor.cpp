@@ -1,7 +1,7 @@
 #include "Globals.h"
 #include "ModuleEditor.h"
 
-#include "ImGuiPass.h"
+#include "Passes/ImGuiPass.h"
 #include "ModuleD3D12.h"
 
 ModuleEditor::ModuleEditor(ModuleD3D12* d3d12, HWND hWnd) : d3d12(d3d12), hWnd(hWnd)

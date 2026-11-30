@@ -1,6 +1,6 @@
 #include "Globals.h"
 #include "Application.h"
-#include "ModuleInput.h"
+#include "Modules/ModuleInput.h"
 #include "Modules/ModuleD3D12.h"
 #include "Modules/ModuleResources.h"
 #include "Modules/ModuleShaderDescriptors.h"
@@ -8,7 +8,7 @@
 #include "Modules/ModuleExerciseHub.h"
 #include "Modules/ModuleDebugDraw.h"
 #include "Modules/ModuleEditor.h"
-#include "Clock.h"
+#include "Core/Clock.h"
 
 
 Application::Application(int argc, wchar_t** argv, void* hWnd)

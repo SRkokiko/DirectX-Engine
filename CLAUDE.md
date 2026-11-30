@@ -3,11 +3,12 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Layout
-- `Source/`: engine code (mostly flat; new modules go in `Source/Modules/`), `Engine.sln`, `Engine.vcxproj`, and `Source/3rdParty/`. Keep VS filters mirroring disk folders; include subfolder headers as `"Modules/X.h"` (`Source` is an include dir) and keep `.cpp` names unique (shared obj dir).
+- `Source/`: engine code, `Engine.sln`, `Engine.vcxproj` and `Source/3rdParty/`. Subfolders: `Modules/` (every `Module` subclass, incl. `ModuleInput`), `Passes/` (standalone render passes: `ImGuiPass`, `DebugDrawPass`), `Core/` (`Clock`), `Views/` (ImGui views), `Exercises/` (one class per exercise), `Shaders/` (`.hlsl`). The vendored DirectXTK files (Keyboard, Mouse, GamePad, SimpleMath, ReadData.h) stay at the `Source/` root.
+- Keep VS filters mirroring disk folders; include subfolder headers as `"Modules/X.h"` (`Source` is an include dir) and keep `.cpp` names unique (shared obj dir). Files inside a folder include their siblings without the prefix.
 - `Game/`: runtime working directory (`WinPixEventRuntime.dll`, `Assets/`).
 
 ## Build & run
-- Windows only, Visual Studio 2022 (toolset v143), C++20, x64 only. Solution: `Source/Engine.sln` (projects: `Engine`, `DirectXTex`; configs Debug|x64, Release|x64). Win32 configs in Engine.vcxproj are stale.
+- Windows only, Visual Studio 2022 (toolset v143), C++20, x64 only. Solution: `Source/Engine.sln` (projects: `Engine`, `DirectXTex`; configs Debug|x64, Release|x64).
 - Build: `msbuild Source\Engine.sln /p:Configuration=Debug /p:Platform=x64`
 - Output: `Source/build/out/x64/<Config>/`, intermediates `Source/build/tmp/` (gitignored).
 - Run with working directory `Game/` (set in Engine.vcxproj.user); assets go in `Game/Assets/`.
@@ -16,15 +17,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build gotchas
 - `Source/Engine.vcxproj` lists every file explicitly: add new files by hand.
-- `Source/Globals.h` is the PCH (created by `Globals.cpp`); new engine .cpp files must `#include "Globals.h"` first. Third-party-style files (SimpleMath.cpp, DebugDrawPass.cpp) are marked NotUsing.
-- vcxproj references nonexistent dirs (`Source/3rdParty/mikktspace`, `Source/3rdParty/directX`, `imgui-1.89.8/...`); tinygltf is present but not compiled yet.
+- `Source/Globals.h` is the PCH (created by `Globals.cpp`); new engine .cpp files must `#include "Globals.h"` first. Third-party-style files (SimpleMath.cpp, Passes/DebugDrawPass.cpp) are marked NotUsing.
+- tinygltf is present in `3rdParty` and on the include path but not compiled yet.
 - Debug defines `USE_PIX 1` enabling `BEGIN_EVENT/END_EVENT/SET_MARKER` macros (Globals.h); compiled out in Release.
 - Don't edit vendored code: `Source/3rdParty/`, DirectXTK files (Keyboard, Mouse, GamePad, SimpleMath, ReadData.h), `par_shapes.h`, `debug_draw.hpp`.
 
 ## Architecture
-- Entry: `wWinMain` in `Engine.cpp` creates global `Application* app`. Frames are driven by `WM_PAINT` -> `app->update()` (no idle pump yet). WndProc forwards to ImGui, then Keyboard/Mouse.
-- `Application` owns `std::vector<Module*>` (`ModuleD3D12` then `ModuleInput` registered). `init` in registration order, `cleanUp` reversed; per frame: `update` -> `preRender` -> `render` -> `postRender` across all modules. Also tracks FPS/elapsed time.
-- Render passes (`ImGuiPass`, `DebugDrawPass`) are standalone classes taking D3D12 objects; not yet wired into a module. `ModuleD3D12` (`Source/Modules/`) is an empty skeleton that will own D3D12 init/cleanup; no device/swapchain/queue/descriptor-heap objects exist yet.
-- `Globals.h`: `LOG(fmt, ...)` (OutputDebugString), `FRAMES_IN_FLIGHT = 3`, `alignUp`, common includes/namespaces.
-- Shaders: no .hlsl files; DebugDrawPass compiles inline HLSL via `D3DCompile` (vs_5_0/ps_5_0) at runtime.
+- Entry: `wWinMain` in `Engine.cpp` creates global `Application* app`. Frames are driven by `WM_PAINT` -> `app->update()` (plain `GetMessage` loop, no idle pump yet). WndProc forwards to ImGui, then Keyboard/Mouse, and calls `Application::resize` (never with a zero size).
+- `Application` owns `std::vector<Module*>` and a `Clock` (not a Module; exposed via `getClock()`). Registration order: `ModuleD3D12`, `ModuleInput`, `ModuleResources`, `ModuleShaderDescriptors`, `ModuleSampler`, `ModuleExerciseHub`, `ModuleDebugDraw`, `ModuleEditor` (ModuleEditor last so the UI draws on top). `init` in order, `cleanUp` reversed; per frame: `update(dt)` -> `preRender` -> `render` -> `postRender` across all modules. Modules get their dependencies through constructors, not through `app` getters; keep it that way.
+- `ModuleD3D12` owns device, queue, swap chain, RTVs, per-frame allocators/command list and fence; `preRender` opens the frame and `postRender` submits and presents. `ModuleShaderDescriptors` is a shader-visible CBV/SRV/UAV heap with no slot freeing yet (exercises created/destroyed at runtime leak slots). `ModuleSampler` is a dynamic sampler heap. `ModuleResources` creates buffers and loads textures (DirectXTex).
+- `ModuleExerciseHub` hosts the exercises (`Exercises/`) and views (`Views/`), toggled from the main menu bar. All exercises draw into the one back buffer in registration order; they are created/destroyed in `update()`, never while the command list is open.
+- `Globals.h`: `LOG(fmt, ...)`, `FRAMES_IN_FLIGHT = 2`, `alignUp`, common includes/namespaces.
+- Shaders: `Source/Shaders/*.hlsl` are compiled at build time by `FxCompile` into `.cso` next to the exe and loaded with `DX::ReadData` (fails if the `.cso` isn't next to the exe or in the working directory). `DebugDrawPass` still compiles inline HLSL via `D3DCompile` (vs_5_0/ps_5_0) at runtime.
 - Legacy name "EngineDX" still appears in code (e.g. `IDC_ENGINEDX`).
