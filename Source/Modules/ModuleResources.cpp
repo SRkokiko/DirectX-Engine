@@ -14,13 +14,13 @@ bool ModuleResources::init()
 
     if (FAILED(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&commandAllocator))))
     {
-        LOG("Failed to create resources command allocator");
+        LOG_ERROR("Failed to create resources command allocator");
         return false;
     }
 
     if (FAILED(device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, commandAllocator.Get(), nullptr, IID_PPV_ARGS(&commandList))))
     {
-        LOG("Failed to create resources command list");
+        LOG_ERROR("Failed to create resources command list");
         return false;
     }
 
@@ -55,7 +55,7 @@ ComPtr<ID3D12Resource> ModuleResources::createUploadBuffer(const void* data, siz
     if (FAILED(d3d12->getDevice()->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &desc,
         D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&buffer))))
     {
-        LOG("Failed to create upload buffer");
+        LOG_ERROR("Failed to create upload buffer");
         return nullptr;
     }
 
@@ -66,7 +66,7 @@ ComPtr<ID3D12Resource> ModuleResources::createUploadBuffer(const void* data, siz
         void* mapped = nullptr;
         if (FAILED(buffer->Map(0, &readRange, &mapped)))
         {
-            LOG("Failed to map upload buffer");
+            LOG_ERROR("Failed to map upload buffer");
             return nullptr;
         }
 
@@ -96,7 +96,7 @@ ComPtr<ID3D12Resource> ModuleResources::createDefaultBuffer(const void* data, si
     if (FAILED(d3d12->getDevice()->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &desc,
         D3D12_RESOURCE_STATE_COMMON, nullptr, IID_PPV_ARGS(&buffer))))
     {
-        LOG("Failed to create default buffer");
+        LOG_ERROR("Failed to create default buffer");
         return nullptr;
     }
 
@@ -147,14 +147,14 @@ ComPtr<ID3D12Resource> ModuleResources::createTextureFromFile(const std::filesys
 
     if (FAILED(hr))
     {
-        LOG("Failed to load texture '%ls' (HRESULT 0x%08X)", filePath.c_str(), UINT(hr));
+        LOG_ERROR("Failed to load texture '%ls' (HRESULT 0x%08X)", filePath.c_str(), UINT(hr));
         return nullptr;
     }
 
     // Only 2D textures (and arrays of them) are supported: 1D, 3D and cubes need a different desc / SRV
     if (image.GetMetadata().dimension != TEX_DIMENSION_TEXTURE2D || image.GetMetadata().IsCubemap())
     {
-        LOG("Texture '%ls' is not a 2D texture", filePath.c_str());
+        LOG_ERROR("Texture '%ls' is not a 2D texture", filePath.c_str());
         return nullptr;
     }
 
@@ -167,6 +167,7 @@ ComPtr<ID3D12Resource> ModuleResources::createTextureFromFile(const std::filesys
     }
 
     const TexMetadata& metaData = image.GetMetadata();
+    LOG("Loaded texture '%ls' (%zux%zu, %zu mips)", filePath.c_str(), metaData.width, metaData.height, metaData.mipLevels);
 
     // 2. The texture lives in the DEFAULT heap and starts in COPY_DEST, ready to receive the pixels
     D3D12_RESOURCE_DESC desc = CD3DX12_RESOURCE_DESC::Tex2D(metaData.format, UINT64(metaData.width), UINT(metaData.height),
@@ -177,7 +178,7 @@ ComPtr<ID3D12Resource> ModuleResources::createTextureFromFile(const std::filesys
     if (FAILED(d3d12->getDevice()->CreateCommittedResource(&defaultHeap, D3D12_HEAP_FLAG_NONE, &desc,
         D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(&texture))))
     {
-        LOG("Failed to create texture '%ls'", filePath.c_str());
+        LOG_ERROR("Failed to create texture '%ls'", filePath.c_str());
         return nullptr;
     }
 
@@ -189,7 +190,7 @@ ComPtr<ID3D12Resource> ModuleResources::createTextureFromFile(const std::filesys
     if (FAILED(d3d12->getDevice()->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &bufferDesc,
         D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&stagingBuffer))))
     {
-        LOG("Failed to create the staging buffer for '%ls'", filePath.c_str());
+        LOG_ERROR("Failed to create the staging buffer for '%ls'", filePath.c_str());
         return nullptr;
     }
 

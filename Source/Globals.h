@@ -29,8 +29,17 @@ using namespace DirectX;
 using namespace DirectX::SimpleMath;
 using Microsoft::WRL::ComPtr;
 
-#define LOG(format, ...) log(__FILE__, __LINE__, format, __VA_ARGS__);
-void log(const char file[], int line, const char* format, ...);
+// Goes to the debugger output and to LogBuffer (shown by ViewLog)
+enum class LogLevel
+{
+    Info,
+    Warning,
+    Error
+};
+void logLevel(LogLevel level, const char file[], int line, const char* format, ...);
+#define LOG(format, ...) logLevel(LogLevel::Info, __FILE__, __LINE__, format, __VA_ARGS__);
+#define LOG_WARN(format, ...) logLevel(LogLevel::Warning, __FILE__, __LINE__, format, __VA_ARGS__)
+#define LOG_ERROR(format, ...) logLevel(LogLevel::Error, __FILE__, __LINE__, format, __VA_ARGS__)
 
 #define FRAMES_IN_FLIGHT 2
 

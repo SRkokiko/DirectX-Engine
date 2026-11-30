@@ -10,6 +10,7 @@
 #include "Views/View.h"
 #include "Views/ViewAbout.h"
 #include "Views/ViewImGuiDemo.h"
+#include "Views/ViewLog.h"
 #include "Views/ViewTimers.h"
 
 #include "imgui.h"
@@ -38,6 +39,7 @@ bool ModuleExerciseHub::init()
 
     add(views, "ImGui demo", []() -> Module* { return new ViewImGuiDemo(); });
     add(views, "Timers", [this]() -> Module* { return new ViewTimers(time); });
+    add(views, "Log", []() -> Module* { return new ViewLog(); });
     add(views, "About", []() -> Module* { return new ViewAbout(); });
     return true;
 }
@@ -119,14 +121,19 @@ void ModuleExerciseHub::sync(std::vector<Entry>& list)
             entry.instance = entry.create();
             if (!entry.instance->init())
             {
-                LOG("Failed to init '%s'", entry.name);
+                LOG_ERROR("Failed to init '%s'", entry.name);
                 destroy(entry);
                 entry.enabled = false;
+            }
+            else
+            {
+                LOG("Created '%s'", entry.name);
             }
         }
         else if (!entry.enabled && entry.instance)
         {
             destroy(entry);
+            LOG("Destroyed '%s'", entry.name);
         }
     }
 }

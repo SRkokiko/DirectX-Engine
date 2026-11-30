@@ -17,7 +17,7 @@ bool ModuleSampler::init()
 
     if (FAILED(device->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(&samplerHeap))))
     {
-        LOG("Failed to create the sampler heap");
+        LOG_ERROR("Failed to create the sampler heap");
         return false;
     }
 

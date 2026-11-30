@@ -21,7 +21,7 @@ bool ModuleD3D12::init()
     }
     else
     {
-        LOG("D3D12 debug layer unavailable (is the Graphics Tools optional feature installed?)");
+        LOG_WARN("D3D12 debug layer unavailable (is the Graphics Tools optional feature installed?)");
     }
 #endif
 
@@ -33,23 +33,29 @@ bool ModuleD3D12::init()
 
     if (FAILED(CreateDXGIFactory2(factoryFlags, IID_PPV_ARGS(&factory))))
     {
-        LOG("Failed to create DXGI factory");
+        LOG_ERROR("Failed to create DXGI factory");
         return false;
     }
 
     if (FAILED(factory->EnumAdapterByGpuPreference(0, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, IID_PPV_ARGS(&adapter))))
     {
-        LOG("Failed to find a GPU adapter");
+        LOG_ERROR("Failed to find a GPU adapter");
         return false;
     }
 
     if (FAILED(D3D12CreateDevice(adapter.Get(), D3D_FEATURE_LEVEL_12_0, IID_PPV_ARGS(&device))))
     {
-        LOG("Failed to create D3D12 device (feature level 12_0 / ID3D12Device5 required)");
+        LOG_ERROR("Failed to create D3D12 device (feature level 12_0 / ID3D12Device5 required)");
         return false;
     }
 
+    DXGI_ADAPTER_DESC1 adapterDesc;
+    if (SUCCEEDED(adapter->GetDesc1(&adapterDesc)))
+        LOG("D3D12 device created on '%ls' (%zu MB VRAM)", adapterDesc.Description, adapterDesc.DedicatedVideoMemory / (1024 * 1024));
+
 #if defined(_DEBUG)
+    // TODO: validation messages of the debug layer only go to the debugger output (and break on severity). To also show
+    // them in ViewLog, register ID3D12InfoQueue1::RegisterMessageCallback and forward them to LOG_WARN / LOG_ERROR.
     ComPtr<ID3D12InfoQueue> infoQueue;
     if (SUCCEEDED(device.As(&infoQueue)))
     {
@@ -63,7 +69,7 @@ bool ModuleD3D12::init()
     queueDesc.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
     if (FAILED(device->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(&commandQueue))))
     {
-        LOG("Failed to create command queue");
+        LOG_ERROR("Failed to create command queue");
         return false;
     }
 
@@ -99,7 +105,7 @@ void ModuleD3D12::resize(UINT width, UINT height)
 
     if (FAILED(swapChain->ResizeBuffers(BACK_BUFFER_COUNT, width, height, DXGI_FORMAT_UNKNOWN, 0)))
     {
-        LOG("Failed to resize swap chain to %ux%u", width, height);
+        LOG_ERROR("Failed to resize swap chain to %ux%u", width, height);
         return;
     }
 
@@ -221,9 +227,11 @@ bool ModuleD3D12::createSwapChain()
     if (FAILED(factory->CreateSwapChainForHwnd(commandQueue.Get(), hWnd, &desc, nullptr, nullptr, &swapChain1)) ||
         FAILED(swapChain1.As(&swapChain)))
     {
-        LOG("Failed to create swap chain");
+        LOG_ERROR("Failed to create swap chain");
         return false;
     }
+
+    LOG("Swap chain created (%ux%u, %u back buffers)", desc.Width, desc.Height, desc.BufferCount);
 
     return true;
 }
@@ -236,7 +244,7 @@ bool ModuleD3D12::createRenderTargets()
     heapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
     if (FAILED(device->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(&rtvHeap))))
     {
-        LOG("Failed to create RTV descriptor heap");
+        LOG_ERROR("Failed to create RTV descriptor heap");
         return false;
     }
 
@@ -253,7 +261,7 @@ bool ModuleD3D12::createBackBufferViews()
     {
         if (FAILED(swapChain->GetBuffer(i, IID_PPV_ARGS(&backBuffers[i]))))
         {
-            LOG("Failed to get swap chain buffer %u", i);
+            LOG_ERROR("Failed to get swap chain buffer %u", i);
             return false;
         }
 
@@ -273,7 +281,7 @@ bool ModuleD3D12::createDepthStencil()
     heapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
     if (FAILED(device->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(&dsvHeap))))
     {
-        LOG("Failed to create DSV descriptor heap");
+        LOG_ERROR("Failed to create DSV descriptor heap");
         return false;
     }
 
@@ -298,7 +306,7 @@ bool ModuleD3D12::createDepthBuffer()
 
     if (FAILED(device->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_DEPTH_WRITE, &clearValue, IID_PPV_ARGS(&depthStencilBuffer))))
     {
-        LOG("Failed to create the depth buffer");
+        LOG_ERROR("Failed to create the depth buffer");
         return false;
     }
 
@@ -313,14 +321,14 @@ bool ModuleD3D12::createFrameResources()
     {
         if (FAILED(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&commandAllocators[i]))))
         {
-            LOG("Failed to create command allocator %u", i);
+            LOG_ERROR("Failed to create command allocator %u", i);
             return false;
         }
     }
 
     if (FAILED(device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, commandAllocators[0].Get(), nullptr, IID_PPV_ARGS(&commandList))))
     {
-        LOG("Failed to create command list");
+        LOG_ERROR("Failed to create command list");
         return false;
     }
 
@@ -329,7 +337,7 @@ bool ModuleD3D12::createFrameResources()
 
     if (FAILED(device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence))))
     {
-        LOG("Failed to create fence");
+        LOG_ERROR("Failed to create fence");
         return false;
     }
 

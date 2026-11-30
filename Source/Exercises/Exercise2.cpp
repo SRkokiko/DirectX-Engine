@@ -85,13 +85,13 @@ bool Exercise2::createRootSignature()
     ComPtr<ID3DBlob> blob;
     if (FAILED(D3D12SerializeRootSignature(&rootSignatureDesc, D3D_ROOT_SIGNATURE_VERSION_1, &blob, nullptr)))
     {
-        LOG("Failed to serialize root signature");
+        LOG_ERROR("Failed to serialize root signature");
         return false;
     }
 
     if (FAILED(d3d12->getDevice()->CreateRootSignature(0, blob->GetBufferPointer(), blob->GetBufferSize(), IID_PPV_ARGS(&rootSignature))))
     {
-        LOG("Failed to create root signature");
+        LOG_ERROR("Failed to create root signature");
         return false;
     }
 
@@ -109,7 +109,7 @@ bool Exercise2::createPSO()
     }
     catch (const std::exception&)
     {
-        LOG("Failed to read the Exercise2 shaders (.cso)");
+        LOG_ERROR("Failed to read the Exercise2 shaders (.cso)");
         return false;
     }
 
@@ -134,7 +134,7 @@ bool Exercise2::createPSO()
 
     if (FAILED(d3d12->getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pso))))
     {
-        LOG("Failed to create the Exercise2 PSO");
+        LOG_ERROR("Failed to create the Exercise2 PSO");
         return false;
     }
 

@@ -128,6 +128,8 @@
     <ClInclude Include="Modules\ModuleShaderDescriptors.h" />
     <ClInclude Include="Modules\ModuleSampler.h" />
     <ClInclude Include="Core\Clock.h" />
+    <ClInclude Include="Core\LogBuffer.h" />
+    <ClInclude Include="Views\ViewLog.h" />
     <ClInclude Include="Timer.h" />
     <ClInclude Include="Mouse.h" />
     <ClInclude Include="PlatformHelpers.h" />
@@ -233,6 +235,8 @@
     <ClCompile Include="Modules\ModuleShaderDescriptors.cpp" />
     <ClCompile Include="Modules\ModuleSampler.cpp" />
     <ClCompile Include="Core\Clock.cpp" />
+    <ClCompile Include="Core\LogBuffer.cpp" />
+    <ClCompile Include="Views\ViewLog.cpp" />
     <ClCompile Include="Mouse.cpp" />
     <ClCompile Include="SimpleMath.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>

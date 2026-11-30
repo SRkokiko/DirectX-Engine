@@ -70,6 +70,12 @@
     <ClCompile Include="Core\Clock.cpp">
       <Filter>Core</Filter>
     </ClCompile>
+    <ClCompile Include="Core\LogBuffer.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Views\ViewLog.cpp">
+      <Filter>Views</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="3rdParty\imgui-1.89.8\backends\imgui_impl_win32.h" />
@@ -148,6 +154,12 @@
     </ClInclude>
     <ClInclude Include="Core\Clock.h">
       <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\LogBuffer.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Views\ViewLog.h">
+      <Filter>Views</Filter>
     </ClInclude>
     <ClInclude Include="Timer.h" />
   </ItemGroup>

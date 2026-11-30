@@ -17,7 +17,7 @@ bool ModuleShaderDescriptors::init()
 
     if (FAILED(device->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(&heap))))
     {
-        LOG("Failed to create the shader descriptor heap");
+        LOG_ERROR("Failed to create the shader descriptor heap");
         return false;
     }
 
@@ -36,7 +36,7 @@ UINT ModuleShaderDescriptors::allocateDescriptor()
 {
     if (nextFreeSlot >= MAX_DESCRIPTORS)
     {
-        LOG("Shader descriptor heap is full (%u descriptors)", MAX_DESCRIPTORS);
+        LOG_ERROR("Shader descriptor heap is full (%u descriptors)", MAX_DESCRIPTORS);
         return INVALID_INDEX;
     }
 
