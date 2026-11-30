@@ -2,10 +2,12 @@
 
 #include "Module.h"
 
+#include <filesystem>
+
 class ModuleD3D12;
 
 /**
- * @brief Creates GPU buffers (vertex/index data) and uploads CPU data into them.
+ * @brief Creates GPU buffers (vertex/index data) and textures, and uploads CPU data into them.
  *
  * Uses its own command allocator and list, so it can be used at any time without touching the
  * frame's command list owned by ModuleD3D12.
@@ -42,6 +44,15 @@ public:
      */
     ComPtr<ID3D12Resource> createDefaultBuffer(const void* data, size_t size,
         D3D12_RESOURCE_STATES finalState = D3D12_RESOURCE_STATE_COMMON);
+
+    /**
+     * @brief Loads an image file with DirectXTex (.dds, .tga, or .bmp/.jpg/.png/.tiff through WIC), generates the
+     * mipmaps if the file has none and it isn't block-compressed, and uploads it to a GPU-only 2D texture
+     * through a staging buffer. Blocks until the copy has finished on the GPU.
+     * @param filePath Path to the image, relative to the working directory (Game/) or absolute.
+     * @return The texture, left in PIXEL_SHADER_RESOURCE state, or null on failure (logged).
+     */
+    ComPtr<ID3D12Resource> createTextureFromFile(const std::filesystem::path& filePath);
 
 private:
     ModuleD3D12* d3d12 = nullptr;
