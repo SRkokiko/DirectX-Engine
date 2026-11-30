@@ -8,8 +8,6 @@
 #include "Exercises/Exercise3.h"
 #include "Exercises/Exercise4.h"
 
-#include "imgui.h"
-
 // ---------------------------------------------------------------------------
 // Public interface
 // ---------------------------------------------------------------------------
@@ -54,15 +52,12 @@ void ModuleExerciseHub::render()
     commandList->OMSetRenderTargets(1, &rtv, FALSE, nullptr);
     commandList->ClearRenderTargetView(rtv, clearColor, 0, nullptr);
 
-    // Between ModuleEditor's NewFrame (preRender) and Render (its render, registered last).
-    // ModuleEditor opens the bar again to append its "Views" menu after this one
-    if (ImGui::BeginMainMenuBar())
-    {
-        exercises.drawMenu("Exercises");
-        ImGui::EndMainMenuBar();
-    }
-
     exercises.forEach([](Module& module) { module.render(); });
+}
+
+void ModuleExerciseHub::drawMenu()
+{
+    exercises.drawMenu("Exercises");
 }
 
 void ModuleExerciseHub::postRender()

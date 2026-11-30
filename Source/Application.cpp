@@ -26,14 +26,15 @@ Application::Application(int argc, wchar_t** argv, void* hWnd)
 
     ModuleDebugDraw* debugDraw = new ModuleDebugDraw(d3d12);
 
-    // Hosts the exercises; they are toggled from its "Exercises" menu
-    modules.push_back(new ModuleExerciseHub(d3d12, resources, shaderDescriptors, samplers, debugDraw));
+    // Hosts the exercises; they are toggled from its "Exercises" menu, which ModuleEditor draws
+    ModuleExerciseHub* exerciseHub = new ModuleExerciseHub(d3d12, resources, shaderDescriptors, samplers, debugDraw);
+    modules.push_back(exerciseHub);
 
     // After the exercises that emit dd:: primitives and before the UI: records them once
     modules.push_back(debugDraw);
 
     // Last: hosts the views and records the UI on top of everything the other modules drew
-    modules.push_back(new ModuleEditor(d3d12, (HWND)hWnd, &clock));
+    modules.push_back(new ModuleEditor(d3d12, exerciseHub, (HWND)hWnd, &clock));
 }
 
 Application::~Application()

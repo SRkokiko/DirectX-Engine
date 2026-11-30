@@ -3,6 +3,7 @@
 
 #include "Passes/ImGuiPass.h"
 #include "ModuleD3D12.h"
+#include "ModuleExerciseHub.h"
 #include "Views/View.h"
 #include "Views/ViewAbout.h"
 #include "Views/ViewImGuiDemo.h"
@@ -11,7 +12,7 @@
 
 #include "imgui.h"
 
-ModuleEditor::ModuleEditor(ModuleD3D12* d3d12, HWND hWnd, Clock* time) : d3d12(d3d12), hWnd(hWnd), time(time), views(d3d12)
+ModuleEditor::ModuleEditor(ModuleD3D12* d3d12, ModuleExerciseHub* exerciseHub, HWND hWnd, Clock* time) : d3d12(d3d12), exerciseHub(exerciseHub), hWnd(hWnd), time(time), views(d3d12)
 {
 }
 
@@ -46,9 +47,9 @@ void ModuleEditor::preRender()
 
 void ModuleEditor::render()
 {
-    // Appends to the menu bar ModuleExerciseHub started with its "Exercises" menu
     if (ImGui::BeginMainMenuBar())
     {
+        exerciseHub->drawMenu();
         views.drawMenu("Views");
         ImGui::EndMainMenuBar();
     }

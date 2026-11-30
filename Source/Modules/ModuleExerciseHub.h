@@ -11,7 +11,7 @@ class ModuleDebugDraw;
 
 /**
  * @brief Hosts every exercise and lets you enable/disable each one from the "Exercises" menu in the main menu bar.
- * Exercises draw into the back buffer. (The ImGui windows live in ModuleEditor.)
+ * Exercises draw into the back buffer. (The ImGui windows and the main menu bar live in ModuleEditor.)
  *
  * Clears the back buffer once per frame, then renders the enabled exercises in registration order. They all share
  * that one back buffer, so later exercises paint over earlier ones. It is bound without a depth buffer: an exercise
@@ -49,8 +49,11 @@ public:
 
     void preRender() override;
 
-    /** @brief Clears the back buffer, adds the "Exercises" menu, then renders the enabled exercises. */
+    /** @brief Clears the back buffer, then renders the enabled exercises. */
     void render() override;
+
+    /** @brief Adds the "Exercises" menu; ModuleEditor calls it inside the main menu bar it owns. */
+    void drawMenu();
 
     void postRender() override;
     void resize(unsigned width, unsigned height) override;
