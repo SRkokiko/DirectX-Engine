@@ -36,8 +36,8 @@ enum class LogLevel
     Warning,
     Error
 };
-void logLevel(LogLevel level, const char file[], int line, const char* format, ...);
-#define LOG(format, ...) logLevel(LogLevel::Info, __FILE__, __LINE__, format, __VA_ARGS__);
+void logLevel(LogLevel level, const char file[], int line, _Printf_format_string_ const char* format, ...);
+#define LOG(format, ...) logLevel(LogLevel::Info, __FILE__, __LINE__, format, __VA_ARGS__)
 #define LOG_WARN(format, ...) logLevel(LogLevel::Warning, __FILE__, __LINE__, format, __VA_ARGS__)
 #define LOG_ERROR(format, ...) logLevel(LogLevel::Error, __FILE__, __LINE__, format, __VA_ARGS__)
 
