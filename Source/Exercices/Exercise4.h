@@ -7,8 +7,8 @@ class ModuleResources;
 class ModuleDebugDraw;
 
 /**
- * @brief Exercise 4: starts as a copy of Exercise 3 (3D triangle transformed by an MVP matrix). It will become a
- * textured quad with selectable samplers.
+ * @brief Exercise 4: draws a quad at the origin with texture coordinates outside [0, 1] (to show the address modes),
+ * transformed by an MVP matrix. Texture and selectable samplers come in later tasks.
  */
 class Exercise4 : public Module
 {
@@ -28,7 +28,7 @@ public:
     bool init() override;
 
     /**
-     * @brief Binds the depth buffer, draws the triangle and emits the debug grid and axes, which ModuleDebugDraw
+     * @brief Binds the depth buffer, draws the quad and emits the debug grid and axes, which ModuleDebugDraw
      * records at the end of the frame.
      * Runs between ModuleD3D12::preRender() and postRender(), which handle the list reset,
      * the PRESENT <-> RENDER_TARGET barriers and the submission.

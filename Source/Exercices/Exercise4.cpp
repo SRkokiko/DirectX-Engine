@@ -54,7 +54,7 @@ void Exercise4::render()
     // Must come after SetGraphicsRootSignature: the signature defines the layout, the command list holds the values
     commandList->SetGraphicsRoot32BitConstants(0, sizeof(Matrix) / sizeof(UINT32), &mvp, 0);
 
-    commandList->DrawInstanced(3, 1, 0, 0);
+    commandList->DrawInstanced(6, 1, 0, 0);
 
     // Orientation aids: floor grid on the XZ plane and the XYZ axes at the world origin.
     // ModuleDebugDraw draws them at the end of the frame into the render target and depth buffer bound above
@@ -77,12 +77,22 @@ bool Exercise4::cleanUp()
 
 bool Exercise4::createVertexBuffer()
 {
-    // Local (model) space: the vertex shader will bring these to clip space with the MVP matrix
-    const Vector3 vertices[3] =
+    // Local (model) space: the vertex shader will bring these to clip space with the MVP matrix.
+    // The UVs go outside [0, 1] so the address modes become visible
+    struct Vertex
     {
-        { -1.0f, -1.0f, 0.0f }, // 0: bottom left
-        {  0.0f,  1.0f, 0.0f }, // 1: top middle
-        {  1.0f, -1.0f, 0.0f }, // 2: bottom right
+        Vector3 position;
+        Vector2 uv;
+    };
+
+    const Vertex vertices[6] =
+    {
+        { Vector3(-1.0f, -1.0f, 0.0f), Vector2(-0.2f,  1.2f) },
+        { Vector3(-1.0f,  1.0f, 0.0f), Vector2(-0.2f, -0.2f) },
+        { Vector3( 1.0f,  1.0f, 0.0f), Vector2( 1.2f, -0.2f) },
+        { Vector3(-1.0f, -1.0f, 0.0f), Vector2(-0.2f,  1.2f) },
+        { Vector3( 1.0f,  1.0f, 0.0f), Vector2( 1.2f, -0.2f) },
+        { Vector3( 1.0f, -1.0f, 0.0f), Vector2( 1.2f,  1.2f) }
     };
 
     vertexBuffer = resources->createDefaultBuffer(vertices, sizeof(vertices), D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
@@ -92,7 +102,7 @@ bool Exercise4::createVertexBuffer()
     // A vertex buffer view needs no descriptor heap: it is just address, total size and stride
     vertexBufferView.BufferLocation = vertexBuffer->GetGPUVirtualAddress();
     vertexBufferView.SizeInBytes = sizeof(vertices);
-    vertexBufferView.StrideInBytes = sizeof(Vector3);
+    vertexBufferView.StrideInBytes = sizeof(Vertex);
 
     return true;
 }
@@ -138,10 +148,11 @@ bool Exercise4::createPSO()
         return false;
     }
 
-    // The semantic name must match the vertex shader's input: float3 pos : MY_POSITION
+    // The semantic names must match the vertex shader's inputs: float3 position : POSITION, float2 texCoord : TEXCOORD
     D3D12_INPUT_ELEMENT_DESC inputLayout[] =
     {
-        { "MY_POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 }
+        { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0,                                D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+        { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,    0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 }
     };
 
     D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc = {};
