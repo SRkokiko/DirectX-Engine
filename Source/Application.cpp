@@ -3,6 +3,8 @@
 #include "ModuleInput.h"
 #include "Modules/ModuleD3D12.h"
 #include "Modules/ModuleResources.h"
+#include "Modules/ModuleShaderDescriptors.h"
+#include "Modules/ModuleSampler.h"
 #include "Modules/ModuleExerciseHub.h"
 #include "Modules/ModuleDebugDraw.h"
 #include "Modules/ModuleEditor.h"
@@ -17,11 +19,15 @@ Application::Application(int argc, wchar_t** argv, void* hWnd)
     modules.push_back(new ModuleInput((HWND)hWnd));
     ModuleResources* resources = new ModuleResources(d3d12);
     modules.push_back(resources);
+    ModuleShaderDescriptors* shaderDescriptors = new ModuleShaderDescriptors(d3d12);
+    modules.push_back(shaderDescriptors);
+    ModuleSampler* samplers = new ModuleSampler(d3d12);
+    modules.push_back(samplers);
 
     ModuleDebugDraw* debugDraw = new ModuleDebugDraw(d3d12);
 
     // Hosts every exercise; they are toggled from its "Exercises" menu
-    modules.push_back(new ModuleExerciseHub(d3d12, resources, debugDraw, &clock));
+    modules.push_back(new ModuleExerciseHub(d3d12, resources, shaderDescriptors, samplers, debugDraw, &clock));
 
     // After the exercises that emit dd:: primitives and before the UI: records them once
     modules.push_back(debugDraw);

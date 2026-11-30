@@ -18,7 +18,7 @@
 // Public interface
 // ---------------------------------------------------------------------------
 
-ModuleExerciseHub::ModuleExerciseHub(ModuleD3D12* d3d12, ModuleResources* resources, ModuleDebugDraw* debugDraw, Clock* time) : d3d12(d3d12), resources(resources), debugDraw(debugDraw), time(time)
+ModuleExerciseHub::ModuleExerciseHub(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleDebugDraw* debugDraw, Clock* time) : d3d12(d3d12), resources(resources), shaderDescriptors(shaderDescriptors), samplers(samplers), debugDraw(debugDraw), time(time)
 {
 }
 
@@ -34,7 +34,7 @@ bool ModuleExerciseHub::init()
     add(exercises, "Exercise 1: Clear", [this]() -> Module* { return new Exercise1(d3d12); });
     add(exercises, "Exercise 2: Triangle", [this]() -> Module* { return new Exercise2(d3d12, resources); });
     add(exercises, "Exercise 3: 3D Triangle", [this]() -> Module* { return new Exercise3(d3d12, resources, debugDraw); });
-    add(exercises, "Exercise 4: Textured Quad", [this]() -> Module* { return new Exercise4(d3d12, resources, debugDraw); });
+    add(exercises, "Exercise 4: Textured Quad", [this]() -> Module* { return new Exercise4(d3d12, resources, shaderDescriptors, samplers, debugDraw); });
 
     add(views, "ImGui demo", []() -> Module* { return new ViewImGuiDemo(); });
     add(views, "Timers", [this]() -> Module* { return new ViewTimers(time); });

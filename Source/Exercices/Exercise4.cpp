@@ -3,6 +3,8 @@
 
 #include "Modules/ModuleD3D12.h"
 #include "Modules/ModuleResources.h"
+#include "Modules/ModuleShaderDescriptors.h"
+#include "Modules/ModuleSampler.h"
 #include "Modules/ModuleDebugDraw.h"
 
 #include "ReadData.h"
@@ -11,13 +13,13 @@
 // Public interface
 // ---------------------------------------------------------------------------
 
-Exercise4::Exercise4(ModuleD3D12* d3d12, ModuleResources* resources, ModuleDebugDraw* debugDraw) : d3d12(d3d12), resources(resources), debugDraw(debugDraw)
+Exercise4::Exercise4(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleDebugDraw* debugDraw) : d3d12(d3d12), resources(resources), shaderDescriptors(shaderDescriptors), samplers(samplers), debugDraw(debugDraw)
 {
 }
 
 bool Exercise4::init()
 {
-    return createVertexBuffer() && createRootSignature() && createPSO();
+    return createVertexBuffer() && createTexture() && createRootSignature() && createPSO();
 }
 
 void Exercise4::render()
@@ -37,6 +39,13 @@ void Exercise4::render()
     // The list was reset without a PSO, so everything the draw needs is set here
     commandList->SetGraphicsRootSignature(rootSignature.Get());
     commandList->SetPipelineState(pso.Get());
+
+    // The heaps must be bound before setting descriptor tables: one CBV/SRV/UAV heap and one sampler heap at a time
+    ID3D12DescriptorHeap* descriptorHeaps[] = { shaderDescriptors->getHeap(), samplers->getHeap() };
+    commandList->SetDescriptorHeaps(_countof(descriptorHeaps), descriptorHeaps);
+    commandList->SetGraphicsRootDescriptorTable(1, shaderDescriptors->getGPUHandle(textureSrvIndex));
+    commandList->SetGraphicsRootDescriptorTable(2, samplers->getGPUHandle(ModuleSampler::SAMPLER_LINEAR_WRAP));
+
     commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
     commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
@@ -67,6 +76,7 @@ bool Exercise4::cleanUp()
 {
     pso.Reset();
     rootSignature.Reset();
+    texture.Reset();
     vertexBuffer.Reset();
     return true;
 }
@@ -107,15 +117,33 @@ bool Exercise4::createVertexBuffer()
     return true;
 }
 
+bool Exercise4::createTexture()
+{
+    texture = resources->createTextureFromFile("Assets/Textures/dog.dds");
+    if (!texture)
+        return false;
+
+    // nullptr desc: default SRV of the whole texture, all its mips
+    textureSrvIndex = shaderDescriptors->createSRV(texture.Get());
+    return textureSrvIndex != ModuleShaderDescriptors::INVALID_INDEX;
+}
+
 bool Exercise4::createRootSignature()
 {
-    // One root parameter: the MVP matrix as root constants, bound to shader register b0.
+    // Three root parameters: the MVP matrix as root constants (b0, vertex shader), a table with the texture SRV (t0)
+    // and a table with the sampler (s0), both for the pixel shader. Samplers need a table of their own.
     // The flag lets the Input Assembler read the vertex buffer
-    CD3DX12_ROOT_PARAMETER rootParameter = {};
-    rootParameter.InitAsConstants(sizeof(Matrix) / sizeof(UINT32), 0);
+    CD3DX12_DESCRIPTOR_RANGE srvRange, sampRange;
+    srvRange.Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 0);     // 1 SRV at t0
+    sampRange.Init(D3D12_DESCRIPTOR_RANGE_TYPE_SAMPLER, 1, 0); // 1 sampler at s0
+
+    CD3DX12_ROOT_PARAMETER rootParameters[3] = {};
+    rootParameters[0].InitAsConstants(sizeof(Matrix) / sizeof(UINT32), 0, 0, D3D12_SHADER_VISIBILITY_VERTEX);
+    rootParameters[1].InitAsDescriptorTable(1, &srvRange, D3D12_SHADER_VISIBILITY_PIXEL);
+    rootParameters[2].InitAsDescriptorTable(1, &sampRange, D3D12_SHADER_VISIBILITY_PIXEL);
 
     CD3DX12_ROOT_SIGNATURE_DESC rootSignatureDesc = {};
-    rootSignatureDesc.Init(1, &rootParameter, 0, nullptr, D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
+    rootSignatureDesc.Init(_countof(rootParameters), rootParameters, 0, nullptr, D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
 
     ComPtr<ID3DBlob> blob;
     if (FAILED(D3D12SerializeRootSignature(&rootSignatureDesc, D3D_ROOT_SIGNATURE_VERSION_1, &blob, nullptr)))

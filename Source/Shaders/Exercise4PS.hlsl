@@ -1,5 +1,7 @@
-// Temporary until the texture is bound: shows the interpolated UVs as a colour (red = u, green = v)
+Texture2D colourTex : register(t0);
+SamplerState colourSampler : register(s0);
+
 float4 main(float2 coords : TEXCOORD) : SV_TARGET
 {
-    return float4(coords, 0.0, 1.0);
+    return colourTex.Sample(colourSampler, coords); // colour from the sampled texture
 }

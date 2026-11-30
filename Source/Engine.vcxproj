@@ -193,6 +193,8 @@
     <ClInclude Include="Views\ViewTimers.h" />
     <ClInclude Include="Views\View.h" />
     <ClInclude Include="Modules\ModuleResources.h" />
+    <ClInclude Include="Modules\ModuleShaderDescriptors.h" />
+    <ClInclude Include="Modules\ModuleSampler.h" />
     <ClInclude Include="Clock.h" />
     <ClInclude Include="Timer.h" />
     <ClInclude Include="Mouse.h" />
@@ -296,6 +298,8 @@
     <ClCompile Include="Views\ViewAbout.cpp" />
     <ClCompile Include="Views\ViewTimers.cpp" />
     <ClCompile Include="Modules\ModuleResources.cpp" />
+    <ClCompile Include="Modules\ModuleShaderDescriptors.cpp" />
+    <ClCompile Include="Modules\ModuleSampler.cpp" />
     <ClCompile Include="Clock.cpp" />
     <ClCompile Include="Mouse.cpp" />
     <ClCompile Include="SimpleMath.cpp">

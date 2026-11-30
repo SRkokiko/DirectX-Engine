@@ -7,6 +7,8 @@
 
 class ModuleD3D12;
 class ModuleResources;
+class ModuleShaderDescriptors;
+class ModuleSampler;
 class ModuleDebugDraw;
 class Clock;
 
@@ -19,7 +21,7 @@ class Clock;
  * that needs depth re-binds the render target with ModuleD3D12::getDsvHandle() and clears it itself (see Exercise3).
  * Exercises are created and destroyed between frames, in update(), never while the frame's command list is open.
  *
- * Must be registered after ModuleD3D12 and ModuleResources and before ModuleEditor, which records the UI last.
+ * Must be registered after ModuleD3D12, ModuleResources, ModuleShaderDescriptors and ModuleSampler and before ModuleEditor, which records the UI last.
  *
  * TODO: render exercises into one shared offscreen texture shown with ImGui::Image in a single window.
  * Needs a render target + SRV (descriptor allocator) and resize handling. The hub's interface shouldn't change.
@@ -35,10 +37,12 @@ public:
     /**
      * @param d3d12 Provides the device and the frame's command list.
      * @param resources Handed to the exercises that create buffers.
+     * @param shaderDescriptors Handed to the exercises that bind textures.
+     * @param samplers Handed to the exercises that sample textures.
      * @param debugDraw Handed to the exercises that draw debug primitives.
      * @param time Handed to the views that show or control the timers.
      */
-    ModuleExerciseHub(ModuleD3D12* d3d12, ModuleResources* resources, ModuleDebugDraw* debugDraw, Clock* time);
+    ModuleExerciseHub(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleDebugDraw* debugDraw, Clock* time);
     ~ModuleExerciseHub() override;
 
     /** @brief Registers the exercises and views and enables the default ones. */
@@ -77,6 +81,8 @@ private:
 private:
     ModuleD3D12* d3d12 = nullptr;
     ModuleResources* resources = nullptr;
+    ModuleShaderDescriptors* shaderDescriptors = nullptr;
+    ModuleSampler* samplers = nullptr;
     ModuleDebugDraw* debugDraw = nullptr;
     Clock* time = nullptr;
 
