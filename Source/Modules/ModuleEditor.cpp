@@ -49,7 +49,7 @@ void ModuleEditor::render()
 {
     if (ImGui::BeginMainMenuBar())
     {
-        exerciseHub->drawMenu();
+        exerciseHub->getExercises().drawMenu("Exercises");
         views.drawMenu("Views");
         ImGui::EndMainMenuBar();
     }

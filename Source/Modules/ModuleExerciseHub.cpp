@@ -55,11 +55,6 @@ void ModuleExerciseHub::render()
     exercises.forEach([](Module& module) { module.render(); });
 }
 
-void ModuleExerciseHub::drawMenu()
-{
-    exercises.drawMenu("Exercises");
-}
-
 void ModuleExerciseHub::postRender()
 {
     exercises.forEach([](Module& module) { module.postRender(); });

@@ -10,7 +10,7 @@ class ModuleSampler;
 class ModuleDebugDraw;
 
 /**
- * @brief Hosts every exercise and lets you enable/disable each one from the "Exercises" menu in the main menu bar.
+ * @brief Hosts every exercise; each one is enabled/disabled from the "Exercises" menu that ModuleEditor draws.
  * Exercises draw into the back buffer. (The ImGui windows and the main menu bar live in ModuleEditor.)
  *
  * Clears the back buffer once per frame, then renders the enabled exercises in registration order. They all share
@@ -52,8 +52,8 @@ public:
     /** @brief Clears the back buffer, then renders the enabled exercises. */
     void render() override;
 
-    /** @brief Adds the "Exercises" menu; ModuleEditor calls it inside the main menu bar it owns. */
-    void drawMenu();
+    /** @brief The exercise list, so ModuleEditor can draw its "Exercises" menu in the main menu bar it owns. */
+    ToggleList& getExercises() { return exercises; }
 
     void postRender() override;
     void resize(unsigned width, unsigned height) override;
