@@ -28,6 +28,9 @@
     <ClCompile Include="Exercices\Exercise3.cpp">
       <Filter>Exercices</Filter>
     </ClCompile>
+    <ClCompile Include="Exercices\Exercise4.cpp">
+      <Filter>Exercices</Filter>
+    </ClCompile>
     <ClCompile Include="Modules\ModuleD3D12.cpp">
       <Filter>Modules</Filter>
     </ClCompile>
@@ -85,6 +88,9 @@
       <Filter>Exercices</Filter>
     </ClInclude>
     <ClInclude Include="Exercices\Exercise3.h">
+      <Filter>Exercices</Filter>
+    </ClInclude>
+    <ClInclude Include="Exercices\Exercise4.h">
       <Filter>Exercices</Filter>
     </ClInclude>
     <ClInclude Include="Modules\ModuleD3D12.h">
@@ -152,6 +158,12 @@
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\Exercise3PS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Exercise4VS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Exercise4PS.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
   </ItemGroup>

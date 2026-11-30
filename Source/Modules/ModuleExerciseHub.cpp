@@ -6,6 +6,7 @@
 #include "Exercices/Exercise1.h"
 #include "Exercices/Exercise2.h"
 #include "Exercices/Exercise3.h"
+#include "Exercices/Exercise4.h"
 #include "Views/View.h"
 #include "Views/ViewAbout.h"
 #include "Views/ViewImGuiDemo.h"
@@ -33,6 +34,7 @@ bool ModuleExerciseHub::init()
     add(exercises, "Exercise 1: Clear", [this]() -> Module* { return new Exercise1(d3d12); });
     add(exercises, "Exercise 2: Triangle", [this]() -> Module* { return new Exercise2(d3d12, resources); });
     add(exercises, "Exercise 3: 3D Triangle", [this]() -> Module* { return new Exercise3(d3d12, resources, debugDraw); });
+    add(exercises, "Exercise 4: Textured Quad", [this]() -> Module* { return new Exercise4(d3d12, resources, debugDraw); });
 
     add(views, "ImGui demo", []() -> Module* { return new ViewImGuiDemo(); });
     add(views, "Timers", [this]() -> Module* { return new ViewTimers(time); });
