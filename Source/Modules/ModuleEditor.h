@@ -1,12 +1,15 @@
 #pragma once
 
 #include "Module.h"
+#include "Core/ToggleList.h"
 
 class ModuleD3D12;
 class ImGuiPass;
+class Clock;
 
 /**
- * @brief Owns the Dear ImGui context and its Win32/DX12 backends, and brackets the frame's UI.
+ * @brief Owns the Dear ImGui context and its Win32/DX12 backends, brackets the frame's UI, and hosts the views
+ * (ImGui windows such as the log or the timers), which are toggled from the "Views" menu in the main menu bar.
  *
  * Must be registered after every module that draws ImGui or scene content: ImGui calls can be made
  * from any module's render() (the context is global), and the UI is recorded last so it ends up
@@ -20,28 +23,37 @@ public:
     /**
      * @param d3d12 Provides the device and the frame's command list.
      * @param hWnd Window that feeds input to ImGui.
+     * @param time Handed to the views that show or control the timers.
      */
-    ModuleEditor(ModuleD3D12* d3d12, HWND hWnd);
+    ModuleEditor(ModuleD3D12* d3d12, HWND hWnd, Clock* time);
     ~ModuleEditor() override;
 
     /**
-     * @brief Creates the ImGui context and its backends.
+     * @brief Creates the ImGui context and its backends, and registers the views.
      * @return false if the pass can't be created.
      */
     bool init() override;
 
+    /** @brief Applies pending enable/disable changes, then updates the enabled views. */
+    void update(float dt) override;
+
     /** @brief Starts the ImGui frame; from here on, any module can make ImGui calls. */
     void preRender() override;
 
-    /** @brief Ends the ImGui frame and records its draw data into the frame's command list. */
+    /** @brief Builds the "Views" menu and the enabled views, ends the ImGui frame and records its draw data into the frame's command list. */
     void render() override;
 
-    /** @brief Waits for the GPU and destroys the ImGui context and backends. */
+    void postRender() override;
+    void resize(unsigned width, unsigned height) override;
+
+    /** @brief Destroys the views, waits for the GPU and destroys the ImGui context and backends. */
     bool cleanUp() override;
 
 private:
     ModuleD3D12* d3d12 = nullptr;
     HWND hWnd = nullptr;
+    Clock* time = nullptr;
 
     ImGuiPass* imguiPass = nullptr;
+    ToggleList views;
 };

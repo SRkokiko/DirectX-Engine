@@ -1,20 +1,17 @@
 #pragma once
 
 #include "Module.h"
-
-#include <functional>
-#include <vector>
+#include "Core/ToggleList.h"
 
 class ModuleD3D12;
 class ModuleResources;
 class ModuleShaderDescriptors;
 class ModuleSampler;
 class ModuleDebugDraw;
-class Clock;
 
 /**
- * @brief Hosts every exercise and view, and lets you enable/disable each one from the "Exercises" and "Views" menus
- * in the main menu bar. Exercises draw into the back buffer; views (e.g. the ImGui demo) only build ImGui windows.
+ * @brief Hosts every exercise and lets you enable/disable each one from the "Exercises" menu in the main menu bar.
+ * Exercises draw into the back buffer. (The ImGui windows live in ModuleEditor.)
  *
  * Clears the back buffer once per frame, then renders the enabled exercises in registration order. They all share
  * that one back buffer, so later exercises paint over earlier ones. It is bound without a depth buffer: an exercise
@@ -40,43 +37,26 @@ public:
      * @param shaderDescriptors Handed to the exercises that bind textures.
      * @param samplers Handed to the exercises that sample textures.
      * @param debugDraw Handed to the exercises that draw debug primitives.
-     * @param time Handed to the views that show or control the timers.
      */
-    ModuleExerciseHub(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleDebugDraw* debugDraw, Clock* time);
+    ModuleExerciseHub(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleDebugDraw* debugDraw);
     ~ModuleExerciseHub() override;
 
-    /** @brief Registers the exercises and views and enables the default ones. */
+    /** @brief Registers the exercises and enables the default ones. */
     bool init() override;
 
-    /** @brief Applies pending enable/disable changes, then updates the enabled exercises and views. */
+    /** @brief Applies pending enable/disable changes, then updates the enabled exercises. */
     void update(float dt) override;
 
     void preRender() override;
 
-    /** @brief Clears the back buffer, builds the menu bar, then renders the enabled exercises and views. */
+    /** @brief Clears the back buffer, adds the "Exercises" menu, then renders the enabled exercises. */
     void render() override;
 
     void postRender() override;
     void resize(unsigned width, unsigned height) override;
 
-    /** @brief Waits for the GPU and destroys every active exercise and view. */
+    /** @brief Waits for the GPU and destroys every active exercise. */
     bool cleanUp() override;
-
-private:
-    struct Entry
-    {
-        const char* name;
-        std::function<Module*()> create;
-        bool enabled;
-        Module* instance;
-    };
-
-    static void add(std::vector<Entry>& list, const char* name, std::function<Module*()> create, bool enabled = false);
-    void sync(std::vector<Entry>& list);
-    static void drawMenu(const char* title, std::vector<Entry>& list);
-    void destroyAll(std::vector<Entry>& list);
-    void destroy(Entry& entry);
-    void forEachInstance(const std::function<void(Module&)>& fn);
 
 private:
     ModuleD3D12* d3d12 = nullptr;
@@ -84,8 +64,6 @@ private:
     ModuleShaderDescriptors* shaderDescriptors = nullptr;
     ModuleSampler* samplers = nullptr;
     ModuleDebugDraw* debugDraw = nullptr;
-    Clock* time = nullptr;
 
-    std::vector<Entry> exercises;
-    std::vector<Entry> views;
+    ToggleList exercises;
 };

@@ -129,6 +129,7 @@
     <ClInclude Include="Modules\ModuleSampler.h" />
     <ClInclude Include="Core\Clock.h" />
     <ClInclude Include="Core\LogBuffer.h" />
+    <ClInclude Include="Core\ToggleList.h" />
     <ClInclude Include="Views\ViewLog.h" />
     <ClInclude Include="Timer.h" />
     <ClInclude Include="Mouse.h" />
@@ -236,6 +237,7 @@
     <ClCompile Include="Modules\ModuleSampler.cpp" />
     <ClCompile Include="Core\Clock.cpp" />
     <ClCompile Include="Core\LogBuffer.cpp" />
+    <ClCompile Include="Core\ToggleList.cpp" />
     <ClCompile Include="Views\ViewLog.cpp" />
     <ClCompile Include="Mouse.cpp" />
     <ClCompile Include="SimpleMath.cpp">

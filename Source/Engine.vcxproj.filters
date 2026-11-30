@@ -73,6 +73,9 @@
     <ClCompile Include="Core\LogBuffer.cpp">
       <Filter>Core</Filter>
     </ClCompile>
+    <ClCompile Include="Core\ToggleList.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
     <ClCompile Include="Views\ViewLog.cpp">
       <Filter>Views</Filter>
     </ClCompile>
@@ -156,6 +159,9 @@
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Core\LogBuffer.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\ToggleList.h">
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Views\ViewLog.h">
