@@ -459,21 +459,20 @@ private:
 
 }; // class DDRenderInterfaceCoreD3D12
 
-DDRenderInterfaceCoreD3D12* DebugDrawPass::implementation = 0;
+std::unique_ptr<DDRenderInterfaceCoreD3D12> DebugDrawPass::implementation;
 
 DebugDrawPass::DebugDrawPass(ID3D12Device4* device, ID3D12CommandQueue* uploadQueue, 
                              D3D12_CPU_DESCRIPTOR_HANDLE cpuText, D3D12_GPU_DESCRIPTOR_HANDLE gpuText)
 {    
-    implementation = new DDRenderInterfaceCoreD3D12(device, uploadQueue, cpuText, gpuText);
-    dd::initialize(implementation);
+    implementation = std::make_unique<DDRenderInterfaceCoreD3D12>(device, uploadQueue, cpuText, gpuText);
+    dd::initialize(implementation.get());
 }
 
 DebugDrawPass::~DebugDrawPass()
 {
     dd::shutdown();
 
-    delete implementation;
-    implementation = 0;
+    implementation.reset();
 }
 
 void DebugDrawPass::record(ID3D12GraphicsCommandList* commandList, uint32_t width, uint32_t height, const Matrix& view, const Matrix& proj)

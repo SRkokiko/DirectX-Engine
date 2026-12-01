@@ -3,6 +3,7 @@
 #include "Globals.h"
 #include "Core/Clock.h"
 
+#include <memory>
 #include <vector>
 
 class Module;
@@ -27,7 +28,7 @@ public:
     bool                        setPaused(bool p) { paused = p; return paused; }
 
 private:
-    std::vector<Module*> modules;
+    std::vector<std::unique_ptr<Module>> modules;
 
     Clock       clock;   // Not a Module: Application drives it explicitly. Built before the constructor body, so the clock covers the init of every module
     bool        paused = false;

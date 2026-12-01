@@ -9,7 +9,7 @@ ToggleList::ToggleList(ModuleD3D12* d3d12) : d3d12(d3d12)
 {
 }
 
-void ToggleList::add(const char* name, std::function<Module*()> create, bool enabled)
+void ToggleList::add(const char* name, std::function<std::unique_ptr<Module>()> create, bool enabled)
 {
     entries.push_back({ name, std::move(create), enabled, nullptr });
 }
@@ -82,6 +82,5 @@ void ToggleList::destroy(Entry& entry)
     // The GPU may still be using the instance's PSO/buffers (frames in flight)
     d3d12->flush();
     entry.instance->cleanUp();
-    delete entry.instance;
-    entry.instance = nullptr;
+    entry.instance.reset();
 }

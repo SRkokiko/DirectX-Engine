@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 #include <vector>
 
 class Module;
@@ -21,7 +22,7 @@ public:
     explicit ToggleList(ModuleD3D12* d3d12);
 
     /** @brief Registers an entry; the list order is the order of the menu items and of forEach(). */
-    void add(const char* name, std::function<Module*()> create, bool enabled = false);
+    void add(const char* name, std::function<std::unique_ptr<Module>()> create, bool enabled = false);
 
     /** @brief Creates/destroys instances to match each entry's `enabled` flag. */
     void sync();
@@ -42,9 +43,9 @@ private:
     struct Entry
     {
         const char* name;
-        std::function<Module*()> create;
+        std::function<std::unique_ptr<Module>()> create;
         bool enabled;
-        Module* instance;
+        std::unique_ptr<Module> instance;
     };
 
     void destroy(Entry& entry);

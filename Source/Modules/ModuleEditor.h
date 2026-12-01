@@ -61,6 +61,6 @@ private:
     HWND hWnd = nullptr;
     Clock* time = nullptr;
 
-    ImGuiPass* imguiPass = nullptr;
+    std::unique_ptr<ImGuiPass> imguiPass;
     ToggleList views;
 };

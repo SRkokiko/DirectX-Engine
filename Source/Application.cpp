@@ -13,38 +13,48 @@
 
 Application::Application(int argc, wchar_t** argv, void* hWnd)
 {
-    ModuleD3D12* d3d12 = new ModuleD3D12((HWND)hWnd);
+    // Modules are owned by `modules`; the raw pointers below are non-owning, handed to the constructors of the modules that depend on them
+    auto d3d12Owned = std::make_unique<ModuleD3D12>((HWND)hWnd);
+    ModuleD3D12* d3d12 = d3d12Owned.get();
+    modules.push_back(std::move(d3d12Owned));
 
-    modules.push_back(d3d12);
-    modules.push_back(new ModuleInput((HWND)hWnd));
-    ModuleResources* resources = new ModuleResources(d3d12);
-    modules.push_back(resources);
-    ModuleShaderDescriptors* shaderDescriptors = new ModuleShaderDescriptors(d3d12);
-    modules.push_back(shaderDescriptors);
-    ModuleSampler* samplers = new ModuleSampler(d3d12);
-    modules.push_back(samplers);
+    modules.push_back(std::make_unique<ModuleInput>((HWND)hWnd));
 
-    ModuleDebugDraw* debugDraw = new ModuleDebugDraw(d3d12);
+    auto resourcesOwned = std::make_unique<ModuleResources>(d3d12);
+    ModuleResources* resources = resourcesOwned.get();
+    modules.push_back(std::move(resourcesOwned));
+
+    auto shaderDescriptorsOwned = std::make_unique<ModuleShaderDescriptors>(d3d12);
+    ModuleShaderDescriptors* shaderDescriptors = shaderDescriptorsOwned.get();
+    modules.push_back(std::move(shaderDescriptorsOwned));
+
+    auto samplersOwned = std::make_unique<ModuleSampler>(d3d12);
+    ModuleSampler* samplers = samplersOwned.get();
+    modules.push_back(std::move(samplersOwned));
+
+    // Registered after the exercises, but they need a pointer to it
+    auto debugDrawOwned = std::make_unique<ModuleDebugDraw>(d3d12);
+    ModuleDebugDraw* debugDraw = debugDrawOwned.get();
 
     // Hosts the exercises; they are toggled from its "Exercises" menu, which ModuleEditor draws
-    ModuleExerciseHub* exerciseHub = new ModuleExerciseHub(d3d12, resources, shaderDescriptors, samplers, debugDraw);
-    modules.push_back(exerciseHub);
+    auto exerciseHubOwned = std::make_unique<ModuleExerciseHub>(d3d12, resources, shaderDescriptors, samplers, debugDraw);
+    ModuleExerciseHub* exerciseHub = exerciseHubOwned.get();
+    modules.push_back(std::move(exerciseHubOwned));
 
     // After the exercises that emit dd:: primitives and before the UI: records them once
-    modules.push_back(debugDraw);
+    modules.push_back(std::move(debugDrawOwned));
 
     // Last: hosts the views and records the UI on top of everything the other modules drew
-    modules.push_back(new ModuleEditor(d3d12, exerciseHub, (HWND)hWnd, &clock));
+    modules.push_back(std::make_unique<ModuleEditor>(d3d12, exerciseHub, (HWND)hWnd, &clock));
 }
 
 Application::~Application()
 {
     cleanUp();
 
-	for(auto it = modules.rbegin(); it != modules.rend(); ++it)
-    {
-        delete *it;
-    }
+    // Destroy in reverse registration order (a vector destroys its elements front to back)
+    while (!modules.empty())
+        modules.pop_back();
 }
  
 bool Application::init()
@@ -89,7 +99,7 @@ void Application::resize(unsigned width, unsigned height)
     if (width == 0 || height == 0)
         return;
 
-    for (Module* module : modules)
+    for (auto& module : modules)
         module->resize(width, height);
 }
 

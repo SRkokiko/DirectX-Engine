@@ -25,10 +25,10 @@ bool ModuleExerciseHub::init()
 {
     // Order matters: it is the draw order, so later exercises paint over earlier ones.
     // Register exercises that clear the back buffer first, or they erase the ones before them
-    exercises.add("Exercise 1: Clear", [this]() -> Module* { return new Exercise1(d3d12); });
-    exercises.add("Exercise 2: Triangle", [this]() -> Module* { return new Exercise2(d3d12, resources); });
-    exercises.add("Exercise 3: 3D Triangle", [this]() -> Module* { return new Exercise3(d3d12, resources, debugDraw); });
-    exercises.add("Exercise 4: Textured Quad", [this]() -> Module* { return new Exercise4(d3d12, resources, shaderDescriptors, samplers, debugDraw); });
+    exercises.add("Exercise 1: Clear", [this]() -> std::unique_ptr<Module> { return std::make_unique<Exercise1>(d3d12); });
+    exercises.add("Exercise 2: Triangle", [this]() -> std::unique_ptr<Module> { return std::make_unique<Exercise2>(d3d12, resources); });
+    exercises.add("Exercise 3: 3D Triangle", [this]() -> std::unique_ptr<Module> { return std::make_unique<Exercise3>(d3d12, resources, debugDraw); });
+    exercises.add("Exercise 4: Textured Quad", [this]() -> std::unique_ptr<Module> { return std::make_unique<Exercise4>(d3d12, resources, shaderDescriptors, samplers, debugDraw); });
     return true;
 }
 

@@ -8,14 +8,11 @@ ModuleDebugDraw::ModuleDebugDraw(ModuleD3D12* d3d12) : d3d12(d3d12)
 {
 }
 
-ModuleDebugDraw::~ModuleDebugDraw()
-{
-    delete debugDrawPass;
-}
+ModuleDebugDraw::~ModuleDebugDraw() = default;
 
 bool ModuleDebugDraw::init()
 {
-    debugDrawPass = new DebugDrawPass(d3d12->getDevice(), d3d12->getCommandQueue());
+    debugDrawPass = std::make_unique<DebugDrawPass>(d3d12->getDevice(), d3d12->getCommandQueue());
     return true;
 }
 
@@ -36,8 +33,7 @@ bool ModuleDebugDraw::cleanUp()
     // The pass owns GPU resources (PSOs, vertex buffers), so make sure none are in flight
     d3d12->flush();
 
-    delete debugDrawPass;
-    debugDrawPass = nullptr;
+    debugDrawPass.reset();
     return true;
 }
 

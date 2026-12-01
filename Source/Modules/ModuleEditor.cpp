@@ -16,19 +16,16 @@ ModuleEditor::ModuleEditor(ModuleD3D12* d3d12, ModuleExerciseHub* exerciseHub, H
 {
 }
 
-ModuleEditor::~ModuleEditor()
-{
-    delete imguiPass;
-}
+ModuleEditor::~ModuleEditor() = default;
 
 bool ModuleEditor::init()
 {
-    imguiPass = new ImGuiPass(d3d12->getDevice(), hWnd);
+    imguiPass = std::make_unique<ImGuiPass>(d3d12->getDevice(), hWnd);
 
-    views.add("ImGui demo", []() -> Module* { return new ViewImGuiDemo(); });
-    views.add("Timers", [this]() -> Module* { return new ViewTimers(time); });
-    views.add("Log", []() -> Module* { return new ViewLog(); });
-    views.add("About", []() -> Module* { return new ViewAbout(); });
+    views.add("ImGui demo", []() -> std::unique_ptr<Module> { return std::make_unique<ViewImGuiDemo>(); });
+    views.add("Timers", [this]() -> std::unique_ptr<Module> { return std::make_unique<ViewTimers>(time); });
+    views.add("Log", []() -> std::unique_ptr<Module> { return std::make_unique<ViewLog>(); });
+    views.add("About", []() -> std::unique_ptr<Module> { return std::make_unique<ViewAbout>(); });
     return true;
 }
 
@@ -86,7 +83,6 @@ bool ModuleEditor::cleanUp()
     // The backends own GPU resources (font texture, PSO), so make sure none are in flight
     d3d12->flush();
 
-    delete imguiPass;
-    imguiPass = nullptr;
+    imguiPass.reset();
     return true;
 }

@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <wrl.h>
 #include <d3d12.h>
+#include <memory>
 
 class DDRenderInterfaceCoreD3D12;
 
@@ -22,5 +23,5 @@ public:
 
 private:
 
-    static DDRenderInterfaceCoreD3D12* implementation;
+    static std::unique_ptr<DDRenderInterfaceCoreD3D12> implementation;
 };

@@ -46,7 +46,7 @@ public:
 
 private:
     ModuleD3D12* d3d12 = nullptr;
-    DebugDrawPass* debugDrawPass = nullptr;
+    std::unique_ptr<DebugDrawPass> debugDrawPass;
 
     Matrix view;
     Matrix proj;
