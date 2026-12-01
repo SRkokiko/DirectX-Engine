@@ -226,10 +226,10 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         if (app)
         {
             if (wParam == SIZE_MINIMIZED) {
-                app->setPaused(true);
+                app->paused = true;
             }
             else {
-                app->setPaused(false);
+                app->paused = false;
                 app->resize(LOWORD(lParam), HIWORD(lParam));
             }
         }
