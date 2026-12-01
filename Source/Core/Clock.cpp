@@ -27,11 +27,11 @@ void Clock::endFrame()
 
     for (;;)
     {
-        uint64_t elapsedUs = clock.readUs() - lastUs;
+        const uint64_t elapsedUs = clock.readUs() - lastUs;
         if (elapsedUs >= targetUs)
             break;
 
-        uint64_t remainingUs = targetUs - elapsedUs;
+        const uint64_t remainingUs = targetUs - elapsedUs;
         if (remainingUs > spinUs)
             Sleep(DWORD((remainingUs - spinUs) / 1000));
     }
@@ -39,7 +39,7 @@ void Clock::endFrame()
 
 void Clock::beginFrame()
 {
-    uint64_t nowUs = clock.readUs();
+    const uint64_t nowUs = clock.readUs();
 
     state.frameUs = nowUs - lastUs;
     state.realDt = float(state.frameUs) * 1e-6f;
@@ -64,7 +64,7 @@ void Clock::beginFrame()
     sampleIndex = (sampleIndex + 1) % FPS_SAMPLES;
 
     // Until the window is full, average only the frames we actually have
-    uint64_t count = std::min<uint64_t>(state.frameCount + 1, FPS_SAMPLES);
+    const uint64_t count = std::min<uint64_t>(state.frameCount + 1, FPS_SAMPLES);
     state.fps = sampleSum > 0 ? 1e6f * float(count) / float(sampleSum) : 0.0f;
 
     ++state.frameCount;

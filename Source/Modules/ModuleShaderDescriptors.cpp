@@ -45,7 +45,7 @@ UINT ModuleShaderDescriptors::allocateDescriptor()
 
 UINT ModuleShaderDescriptors::createSRV(ID3D12Resource* resource, const D3D12_SHADER_RESOURCE_VIEW_DESC* desc)
 {
-    UINT index = allocateDescriptor();
+    const UINT index = allocateDescriptor();
     if (index == INVALID_INDEX)
         return INVALID_INDEX;
 

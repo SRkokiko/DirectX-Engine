@@ -118,7 +118,7 @@ void ModuleD3D12::resize(UINT width, UINT height)
 
 void ModuleD3D12::preRender()
 {
-    UINT index = swapChain->GetCurrentBackBufferIndex();
+    const UINT index = swapChain->GetCurrentBackBufferIndex();
 
     // Wait until the GPU is done with the last frame that used this buffer's allocator
     waitForFence(frameFenceValues[index]);
@@ -134,7 +134,7 @@ void ModuleD3D12::preRender()
 
 void ModuleD3D12::postRender()
 {
-    UINT index = swapChain->GetCurrentBackBufferIndex();
+    const UINT index = swapChain->GetCurrentBackBufferIndex();
 
     CD3DX12_RESOURCE_BARRIER toPresent = CD3DX12_RESOURCE_BARRIER::Transition(
         backBuffers[index].Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);

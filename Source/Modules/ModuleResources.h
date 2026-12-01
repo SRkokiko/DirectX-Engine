@@ -33,7 +33,7 @@ public:
      * @param size Size in bytes.
      * @return The buffer, or null on failure (logged).
      */
-    ComPtr<ID3D12Resource> createUploadBuffer(const void* data, size_t size);
+    [[nodiscard]] ComPtr<ID3D12Resource> createUploadBuffer(const void* data, size_t size);
 
     /**
      * @brief Creates a GPU-only (DEFAULT heap) buffer and copies the data into it through a
@@ -42,7 +42,7 @@ public:
      * or D3D12_RESOURCE_STATE_INDEX_BUFFER.
      * @return The buffer, or null on failure (logged).
      */
-    ComPtr<ID3D12Resource> createDefaultBuffer(const void* data, size_t size,
+    [[nodiscard]] ComPtr<ID3D12Resource> createDefaultBuffer(const void* data, size_t size,
         D3D12_RESOURCE_STATES finalState = D3D12_RESOURCE_STATE_COMMON);
 
     /**
@@ -52,7 +52,7 @@ public:
      * @param filePath Path to the image, relative to the working directory (Game/) or absolute.
      * @return The texture, left in PIXEL_SHADER_RESOURCE state, or null on failure (logged).
      */
-    ComPtr<ID3D12Resource> createTextureFromFile(const std::filesystem::path& filePath);
+    [[nodiscard]] ComPtr<ID3D12Resource> createTextureFromFile(const std::filesystem::path& filePath);
 
 private:
     ModuleD3D12* d3d12 = nullptr;

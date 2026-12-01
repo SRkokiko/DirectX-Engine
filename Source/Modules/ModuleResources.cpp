@@ -136,7 +136,7 @@ ComPtr<ID3D12Resource> ModuleResources::createTextureFromFile(const std::filesys
 {
     // 1. Load the image, picking the loader from the extension (WIC needs COM, initialized in wWinMain)
     ScratchImage image;
-    std::wstring ext = filePath.extension();
+    const std::filesystem::path ext = filePath.extension();
     HRESULT hr;
     if (_wcsicmp(ext.c_str(), L".dds") == 0)
         hr = LoadFromDDSFile(filePath.c_str(), DDS_FLAGS_NONE, nullptr, image);

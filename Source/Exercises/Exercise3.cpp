@@ -29,8 +29,8 @@ void Exercise3::render()
 
     // NOTE: ModuleExerciseHub already cleared the back buffer, but bound it without a depth buffer.
     // Re-bind the same render target together with the DSV (so only this exercise needs a D32_FLOAT PSO) and clear the depth
-    D3D12_CPU_DESCRIPTOR_HANDLE rtv = d3d12->getCurrentRtvHandle();
-    D3D12_CPU_DESCRIPTOR_HANDLE dsv = d3d12->getDsvHandle();
+    const D3D12_CPU_DESCRIPTOR_HANDLE rtv = d3d12->getCurrentRtvHandle();
+    const D3D12_CPU_DESCRIPTOR_HANDLE dsv = d3d12->getDsvHandle();
     commandList->OMSetRenderTargets(1, &rtv, FALSE, &dsv);
     commandList->ClearDepthStencilView(dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
@@ -45,11 +45,11 @@ void Exercise3::render()
     commandList->RSSetViewports(1, &viewport);
     commandList->RSSetScissorRects(1, &scissor);
 
-    Matrix model = Matrix::Identity;
-    Matrix view = Matrix::CreateLookAt(Vector3(0.0f, 10.0f, 10.0f), Vector3::Zero, Vector3::Up);
-    float aspect = float(width) / float(height);
-    Matrix proj = Matrix::CreatePerspectiveFieldOfView(XM_PIDIV4, aspect, 0.1f, 1000.0f);
-    Matrix mvp = (model * view * proj).Transpose(); // SimpleMath is row-major and pre-multiplies; HLSL expects column-major, hence the transpose
+    const Matrix model = Matrix::Identity;
+    const Matrix view = Matrix::CreateLookAt(Vector3(0.0f, 10.0f, 10.0f), Vector3::Zero, Vector3::Up);
+    const float aspect = float(width) / float(height);
+    const Matrix proj = Matrix::CreatePerspectiveFieldOfView(XM_PIDIV4, aspect, 0.1f, 1000.0f);
+    const Matrix mvp = (model * view * proj).Transpose(); // SimpleMath is row-major and pre-multiplies; HLSL expects column-major, hence the transpose
 
     // Must come after SetGraphicsRootSignature: the signature defines the layout, the command list holds the values
     commandList->SetGraphicsRoot32BitConstants(0, sizeof(Matrix) / sizeof(UINT32), &mvp, 0);

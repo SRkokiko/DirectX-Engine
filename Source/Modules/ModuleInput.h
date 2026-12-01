@@ -8,7 +8,7 @@ class ModuleInput : public Module
 {
 public:
 
-    ModuleInput(HWND hWnd);
+    explicit ModuleInput(HWND hWnd);
 
 private:
     std::unique_ptr<Keyboard> keyboard;

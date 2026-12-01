@@ -6,14 +6,9 @@ class Module
 {
 public:
 
-	Module()
-	{
-	}
+	Module() = default;
 
-    virtual ~Module()
-    {
-
-    }
+    virtual ~Module() = default;
 
 	virtual bool init() 
 	{

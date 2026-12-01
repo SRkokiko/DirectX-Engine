@@ -76,7 +76,7 @@ void Application::update()
 {
     clock.beginFrame();
 
-    if (!app->paused)
+    if (!paused)
     {
         for (auto it = modules.begin(); it != modules.end(); ++it)
             (*it)->update(clock.getDeltaTime());

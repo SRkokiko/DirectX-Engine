@@ -47,7 +47,7 @@ void ModuleExerciseHub::render()
 {
     ID3D12GraphicsCommandList* commandList = d3d12->getCommandList();
 
-    D3D12_CPU_DESCRIPTOR_HANDLE rtv = d3d12->getCurrentRtvHandle();
+    const D3D12_CPU_DESCRIPTOR_HANDLE rtv = d3d12->getCurrentRtvHandle();
     const float clearColor[4] = { 0.1f, 0.1f, 0.1f, 1.0f };
     commandList->OMSetRenderTargets(1, &rtv, FALSE, nullptr);
     commandList->ClearRenderTargetView(rtv, clearColor, 0, nullptr);
