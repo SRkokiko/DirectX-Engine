@@ -12,7 +12,7 @@ class View : public Module
 {
 public:
 
-    bool isOpen() const { return open; }
+    bool isOpen() const override { return open; }
 
 protected:
     // NOTE: we add this indirection and not the ToggleList entry's `enabled` directly because the entries live in a std::vector, so a pointer into them could dangle,

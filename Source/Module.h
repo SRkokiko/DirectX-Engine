@@ -10,6 +10,15 @@ public:
 
     virtual ~Module() = default;
 
+	/**
+	 * @brief Whether the module wants to stay alive. Only views close themselves (X button); everything else stays open.
+	 * ToggleList owners poll it to disable the entry, without needing a dynamic_cast to View.
+	 */
+	virtual bool isOpen() const
+	{
+		return true;
+	}
+
 	virtual bool init() 
 	{
 		return true; 

@@ -56,8 +56,7 @@ void ModuleEditor::render()
     // A view closed with its X button: clear the flag so sync() destroys it and the menu check mark goes away
     views.disableWhere([](const Module& module)
     {
-        const View* view = dynamic_cast<const View*>(&module);
-        return view && !view->isOpen();
+        return !module.isOpen();
     });
 
     // Registered last, so every module's ImGui calls and draws are already recorded.

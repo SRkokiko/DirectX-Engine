@@ -14,6 +14,8 @@
 Application::Application(int argc, wchar_t** argv, void* hWnd)
 {
     // Modules are owned by `modules`; the raw pointers below are non-owning, handed to the constructors of the modules that depend on them
+    // TODO: take those dependencies by reference (ModuleD3D12&, ...) instead of pointer. They are never null nor reseated, so the type
+    // would say so and the members could drop the null-ability.
     auto d3d12Owned = std::make_unique<ModuleD3D12>((HWND)hWnd);
     ModuleD3D12* d3d12 = d3d12Owned.get();
     modules.push_back(std::move(d3d12Owned));
@@ -107,8 +109,9 @@ bool Application::cleanUp()
 {
 	bool ret = true;
 
-	for(auto it = modules.rbegin(); it != modules.rend() && ret; ++it)
-		ret = (*it)->cleanUp();
+	// Every module is cleaned up even if one fails, or the ones registered before it would leak their GPU objects
+	for (auto it = modules.rbegin(); it != modules.rend(); ++it)
+		ret &= (*it)->cleanUp();
 
 	return ret;
 }
