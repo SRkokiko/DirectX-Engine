@@ -273,7 +273,11 @@ public:
     void beginDraw() override { }    
     void endDraw()   override { }
 
-    void recordCommands(const dd::DrawVertex* vertices, int count, ID3D12Resource* vertexBuffer, const D3D12_VERTEX_BUFFER_VIEW& vertexBufferView, 
+    // TODO : Vertex buffers are not managed per frame in flight. A single upload buffer per type is rewritten every frame while the GPU
+    //        may still be reading the previous one. Also, Map() returns the buffer start (the range is only a read hint), so memoryOffset
+    //        is never applied to the write nor to the view: every batch is written at offset 0. Use per-frame buffers (as the ImGui DX12 backend does, sized by FRAMES_IN_FLIGHT),
+    //        write at memoryOffset, offset the view's BufferLocation, and fix the freeSpace > count check (should be >=).
+    void recordCommands(const dd::DrawVertex* vertices, int count, ID3D12Resource* vertexBuffer, const D3D12_VERTEX_BUFFER_VIEW& vertexBufferView,
                         ID3D12PipelineState* pso, ID3D12RootSignature* signature, void* rootConstants, uint32_t rootConstantsSize,
                         D3D_PRIMITIVE_TOPOLOGY topology, size_t& memoryOffset, bool isText)
     {
