@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Module.h"
+#include "Modules/Module.h"
 
 /**
  * @brief Base class for views: ImGui windows that can be closed with their X button.

@@ -100,7 +100,9 @@
       <Filter>Passes</Filter>
     </ClInclude>
     <ClInclude Include="Keyboard.h" />
-    <ClInclude Include="Module.h" />
+    <ClInclude Include="Modules\Module.h">
+      <Filter>Modules</Filter>
+    </ClInclude>
     <ClInclude Include="Modules\ModuleInput.h">
       <Filter>Modules</Filter>
     </ClInclude>
@@ -167,7 +169,9 @@
     <ClInclude Include="Views\ViewLog.h">
       <Filter>Views</Filter>
     </ClInclude>
-    <ClInclude Include="Timer.h" />
+    <ClInclude Include="Core\Timer.h">
+      <Filter>Core</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Engine.rc" />

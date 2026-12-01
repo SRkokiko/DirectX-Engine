@@ -110,7 +110,7 @@
     <ClInclude Include="Globals.h" />
     <ClInclude Include="Passes\ImGuiPass.h" />
     <ClInclude Include="Keyboard.h" />
-    <ClInclude Include="Module.h" />
+    <ClInclude Include="Modules\Module.h" />
     <ClInclude Include="Modules\ModuleInput.h" />
     <ClInclude Include="Exercises\Exercise1.h" />
     <ClInclude Include="Exercises\Exercise2.h" />
@@ -131,7 +131,7 @@
     <ClInclude Include="Core\LogBuffer.h" />
     <ClInclude Include="Core\ToggleList.h" />
     <ClInclude Include="Views\ViewLog.h" />
-    <ClInclude Include="Timer.h" />
+    <ClInclude Include="Core\Timer.h" />
     <ClInclude Include="Mouse.h" />
     <ClInclude Include="PlatformHelpers.h" />
     <ClInclude Include="ReadData.h" />
