@@ -14,13 +14,27 @@ class ModuleSampler : public Module
 {
 public:
 
-    /** @brief Slots of the samplers in the heap. */
-    enum Sampler
+    /** @brief Texture filtering of a sampler. */
+    enum Filter
     {
-        SAMPLER_LINEAR_WRAP = 0,
-        SAMPLER_POINT_CLAMP,
-        SAMPLER_COUNT
+        FILTER_POINT = 0,
+        FILTER_LINEAR,
+        FILTER_ANISOTROPIC,
+        FILTER_COUNT
     };
+
+    /** @brief Texture address mode of a sampler (applied to U, V and W). */
+    enum AddressMode
+    {
+        ADDRESS_WRAP = 0,
+        ADDRESS_MIRROR,
+        ADDRESS_CLAMP,
+        ADDRESS_BORDER,
+        ADDRESS_COUNT
+    };
+
+    /** @brief One sampler per filter / address mode combination; the slot is filter * ADDRESS_COUNT + address. */
+    static constexpr UINT SAMPLER_COUNT = FILTER_COUNT * ADDRESS_COUNT;
 
     /**
      * @param d3d12 Provides the device; must outlive this module.
@@ -34,10 +48,10 @@ public:
     bool cleanUp() override;
 
     /** @brief CPU handle of a sampler slot, used to write a sampler into it. */
-    D3D12_CPU_DESCRIPTOR_HANDLE getCPUHandle(Sampler sampler) const;
+    D3D12_CPU_DESCRIPTOR_HANDLE getCPUHandle(UINT slot) const;
 
-    /** @brief GPU handle of a sampler slot, to pass to SetGraphicsRootDescriptorTable. */
-    D3D12_GPU_DESCRIPTOR_HANDLE getGPUHandle(Sampler sampler) const;
+    /** @brief GPU handle of the sampler for a filter / address mode, to pass to SetGraphicsRootDescriptorTable. */
+    D3D12_GPU_DESCRIPTOR_HANDLE getGPUHandle(Filter filter, AddressMode addressMode) const;
 
     /** @brief The heap, to bind with SetDescriptorHeaps before setting any descriptor table. */
     ID3D12DescriptorHeap* getHeap() const { return samplerHeap.Get(); }

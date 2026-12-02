@@ -1,16 +1,17 @@
 #pragma once
 
 #include "Modules/Module.h"
+#include "Modules/ModuleSampler.h" // for the Filter and AddressMode enums
 
 class ModuleD3D12;
 class ModuleResources;
 class ModuleShaderDescriptors;
-class ModuleSampler;
 class ModuleDebugDraw;
 
 /**
  * @brief Exercise 4: draws a quad at the origin with texture coordinates outside [0, 1] (to show the address modes),
- * transformed by an MVP matrix, and textured with dog.dds. Selectable samplers come in a later task.
+ * transformed by an MVP matrix, and textured with dog.dds. An ImGui window switches the sampler (filter and address mode)
+ * at runtime and controls the UV range, the quad scale and its rotation to compare how each sampler looks.
  */
 class Exercise4 : public Module
 {
@@ -32,8 +33,8 @@ public:
     bool init() override;
 
     /**
-     * @brief Binds the depth buffer, draws the quad and emits the debug grid and axes, which ModuleDebugDraw
-     * records at the end of the frame.
+     * @brief Shows the sampler controls, binds the depth buffer, draws the quad and emits the debug grid and axes,
+     * which ModuleDebugDraw records at the end of the frame.
      * Runs between ModuleD3D12::preRender() and postRender(), which handle the list reset,
      * the PRESENT <-> RENDER_TARGET barriers and the submission.
      */
@@ -63,4 +64,11 @@ private:
 
     ComPtr<ID3D12RootSignature> rootSignature;
     ComPtr<ID3D12PipelineState> pso;
+
+    // Controlled from the ImGui window
+    int filter = ModuleSampler::FILTER_LINEAR;
+    int addressMode = ModuleSampler::ADDRESS_WRAP;
+    float uvRange = 1.4f;       // extent of the UVs centred on 0.5 (1.4 = [-0.2, 1.2])
+    float quadScale = 1.0f;     // < 1 minifies the texture, > 1 magnifies it
+    float rotationX = 0.0f;     // degrees; a grazing angle shows the benefit of anisotropic filtering
 };

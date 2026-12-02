@@ -33,38 +33,47 @@ bool ModuleSampler::cleanUp()
     return true;
 }
 
-D3D12_CPU_DESCRIPTOR_HANDLE ModuleSampler::getCPUHandle(Sampler sampler) const
+D3D12_CPU_DESCRIPTOR_HANDLE ModuleSampler::getCPUHandle(UINT slot) const
 {
-    return CD3DX12_CPU_DESCRIPTOR_HANDLE(samplerHeap->GetCPUDescriptorHandleForHeapStart(), sampler, samplerDescriptorSize);
+    return CD3DX12_CPU_DESCRIPTOR_HANDLE(samplerHeap->GetCPUDescriptorHandleForHeapStart(), slot, samplerDescriptorSize);
 }
 
-D3D12_GPU_DESCRIPTOR_HANDLE ModuleSampler::getGPUHandle(Sampler sampler) const
+D3D12_GPU_DESCRIPTOR_HANDLE ModuleSampler::getGPUHandle(Filter filter, AddressMode addressMode) const
 {
-    return CD3DX12_GPU_DESCRIPTOR_HANDLE(samplerHeap->GetGPUDescriptorHandleForHeapStart(), sampler, samplerDescriptorSize);
+    return CD3DX12_GPU_DESCRIPTOR_HANDLE(samplerHeap->GetGPUDescriptorHandleForHeapStart(), filter * ADDRESS_COUNT + addressMode, samplerDescriptorSize);
 }
 
 void ModuleSampler::createDefaultSamplers()
 {
-    // Indexed by the Sampler enum.
-    // ComparisonFunc is NEVER because it is unused for non-comparison filters (anything else makes the debug layer warn)
-    const D3D12_SAMPLER_DESC samplers[SAMPLER_COUNT] =
+    // Indexed by the Filter and AddressMode enums
+    static const D3D12_FILTER filters[FILTER_COUNT] =
     {
-        { // SAMPLER_LINEAR_WRAP
-            D3D12_FILTER_MIN_MAG_MIP_LINEAR,
-            D3D12_TEXTURE_ADDRESS_MODE_WRAP, D3D12_TEXTURE_ADDRESS_MODE_WRAP, D3D12_TEXTURE_ADDRESS_MODE_WRAP,
-            0.0f,                           // MipLODBias
-            1,                              // MaxAnisotropy
-            D3D12_COMPARISON_FUNC_NEVER,
-            { 0.0f, 0.0f, 0.0f, 0.0f },     // BorderColor (unused)
-            0.0f, D3D12_FLOAT32_MAX         // MinLOD, MaxLOD
-        },
-        { // SAMPLER_POINT_CLAMP
-            D3D12_FILTER_MIN_MAG_MIP_POINT,
-            D3D12_TEXTURE_ADDRESS_MODE_CLAMP, D3D12_TEXTURE_ADDRESS_MODE_CLAMP, D3D12_TEXTURE_ADDRESS_MODE_CLAMP,
-            0.0f, 1, D3D12_COMPARISON_FUNC_NEVER, { 0.0f, 0.0f, 0.0f, 0.0f }, 0.0f, D3D12_FLOAT32_MAX
-        }
+        D3D12_FILTER_MIN_MAG_MIP_POINT,
+        D3D12_FILTER_MIN_MAG_MIP_LINEAR,
+        D3D12_FILTER_ANISOTROPIC
     };
 
-    for (UINT i = 0; i < SAMPLER_COUNT; ++i)
-        d3d12->getDevice()->CreateSampler(&samplers[i], getCPUHandle(Sampler(i)));
+    static const D3D12_TEXTURE_ADDRESS_MODE addressModes[ADDRESS_COUNT] =
+    {
+        D3D12_TEXTURE_ADDRESS_MODE_WRAP,
+        D3D12_TEXTURE_ADDRESS_MODE_MIRROR,
+        D3D12_TEXTURE_ADDRESS_MODE_CLAMP,
+        D3D12_TEXTURE_ADDRESS_MODE_BORDER
+    };
+
+    for (UINT f = 0; f < FILTER_COUNT; ++f)
+    {
+        for (UINT a = 0; a < ADDRESS_COUNT; ++a)
+        {
+            D3D12_SAMPLER_DESC desc = {};
+            desc.Filter = filters[f];
+            desc.AddressU = desc.AddressV = desc.AddressW = addressModes[a];
+            desc.MaxAnisotropy = (f == FILTER_ANISOTROPIC) ? 16 : 1; // only used by the anisotropic filter
+            desc.ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER;       // unused for non-comparison filters (anything else makes the debug layer warn)
+            desc.BorderColor[0] = 1.0f; desc.BorderColor[1] = 0.0f; desc.BorderColor[2] = 1.0f; desc.BorderColor[3] = 1.0f; // magenta: stands out from the background and the texture
+            desc.MinLOD = 0.0f;
+            desc.MaxLOD = D3D12_FLOAT32_MAX;
+            d3d12->getDevice()->CreateSampler(&desc, getCPUHandle(f * ADDRESS_COUNT + a));
+        }
+    }
 }

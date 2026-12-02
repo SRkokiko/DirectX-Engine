@@ -24,6 +24,27 @@ bool Exercise4::init()
 
 void Exercise4::render()
 {
+    // ImGui is already inside a frame: ModuleEditor::preRender() called NewFrame before any render(),
+    // so this only works from render(), not from update() or preRender().
+    // TODO: exercises know about ImGui here, while only ModuleEditor should. We could add a drawGui() interface
+    // that exercises implement and a ViewExerciseControls (owned by ModuleEditor, given the hub through its
+    // constructor) that iterates the active exercises and calls it, so the hub itself never touches ImGui.
+    if (ImGui::Begin("Exercise 4: Samplers"))
+    {
+        ImGui::Combo("Filter", &filter, "Point\0Linear\0Anisotropic\0");
+        ImGui::Combo("Address mode", &addressMode, "Wrap\0Mirror\0Clamp\0Border\0");
+        ImGui::SliderFloat("UV range", &uvRange, 1.0f, 5.0f, "%.2f");
+        ImGui::SliderFloat("Quad scale", &quadScale, 0.05f, 4.0f, "%.2f", ImGuiSliderFlags_Logarithmic);
+        ImGui::SliderFloat("Rotation X", &rotationX, -85.0f, 85.0f, "%.0f deg");
+        if (ImGui::Button("Reset"))
+        {
+            uvRange = 1.4f;
+            quadScale = 1.0f;
+            rotationX = 0.0f;
+        }
+    }
+    ImGui::End();
+
     ID3D12GraphicsCommandList* commandList = d3d12->getCommandList();
 
     UINT width, height;
@@ -44,7 +65,8 @@ void Exercise4::render()
     ID3D12DescriptorHeap* descriptorHeaps[] = { shaderDescriptors->getHeap(), samplers->getHeap() };
     commandList->SetDescriptorHeaps(_countof(descriptorHeaps), descriptorHeaps);
     commandList->SetGraphicsRootDescriptorTable(1, shaderDescriptors->getGPUHandle(textureSrvIndex));
-    commandList->SetGraphicsRootDescriptorTable(2, samplers->getGPUHandle(ModuleSampler::SAMPLER_LINEAR_WRAP));
+    // Dynamic samplers: switching sampler is just pointing the table at another slot of the heap
+    commandList->SetGraphicsRootDescriptorTable(2, samplers->getGPUHandle(ModuleSampler::Filter(filter), ModuleSampler::AddressMode(addressMode)));
 
     commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
     commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -54,14 +76,24 @@ void Exercise4::render()
     commandList->RSSetViewports(1, &viewport);
     commandList->RSSetScissorRects(1, &scissor);
 
-    const Matrix model = Matrix::Identity;
+    const Matrix model = Matrix::CreateScale(quadScale) * Matrix::CreateRotationX(XMConvertToRadians(rotationX));
     const Matrix view = Matrix::CreateLookAt(Vector3(0.0f, 10.0f, 10.0f), Vector3::Zero, Vector3::Up);
     const float aspect = float(width) / float(height);
     const Matrix proj = Matrix::CreatePerspectiveFieldOfView(XM_PIDIV4, aspect, 0.1f, 1000.0f);
-    const Matrix mvp = (model * view * proj).Transpose(); // SimpleMath is row-major and pre-multiplies; HLSL expects column-major, hence the transpose
+
+    // Mirrors the vertex shader's cbuffer: the MVP matrix followed by the UV range
+    struct Constants
+    {
+        Matrix mvp;
+        float uvRange;
+    };
+
+    Constants constants;
+    constants.mvp = (model * view * proj).Transpose(); // SimpleMath is row-major and pre-multiplies; HLSL expects column-major, hence the transpose
+    constants.uvRange = uvRange;
 
     // Must come after SetGraphicsRootSignature: the signature defines the layout, the command list holds the values
-    commandList->SetGraphicsRoot32BitConstants(0, sizeof(Matrix) / sizeof(UINT32), &mvp, 0);
+    commandList->SetGraphicsRoot32BitConstants(0, sizeof(Constants) / sizeof(UINT32), &constants, 0);
 
     commandList->DrawInstanced(6, 1, 0, 0);
 
@@ -88,7 +120,7 @@ bool Exercise4::cleanUp()
 bool Exercise4::createVertexBuffer()
 {
     // Local (model) space: the vertex shader will bring these to clip space with the MVP matrix.
-    // The UVs go outside [0, 1] so the address modes become visible
+    // The UVs span [0, 1]; the vertex shader widens them around the centre by the UV range so the address modes become visible
     struct Vertex
     {
         Vector3 position;
@@ -97,12 +129,12 @@ bool Exercise4::createVertexBuffer()
 
     const Vertex vertices[6] =
     {
-        { Vector3(-1.0f, -1.0f, 0.0f), Vector2(-0.2f,  1.2f) },
-        { Vector3(-1.0f,  1.0f, 0.0f), Vector2(-0.2f, -0.2f) },
-        { Vector3( 1.0f,  1.0f, 0.0f), Vector2( 1.2f, -0.2f) },
-        { Vector3(-1.0f, -1.0f, 0.0f), Vector2(-0.2f,  1.2f) },
-        { Vector3( 1.0f,  1.0f, 0.0f), Vector2( 1.2f, -0.2f) },
-        { Vector3( 1.0f, -1.0f, 0.0f), Vector2( 1.2f,  1.2f) }
+        { Vector3(-1.0f, -1.0f, 0.0f), Vector2(0.0f, 1.0f) },
+        { Vector3(-1.0f,  1.0f, 0.0f), Vector2(0.0f, 0.0f) },
+        { Vector3( 1.0f,  1.0f, 0.0f), Vector2(1.0f, 0.0f) },
+        { Vector3(-1.0f, -1.0f, 0.0f), Vector2(0.0f, 1.0f) },
+        { Vector3( 1.0f,  1.0f, 0.0f), Vector2(1.0f, 0.0f) },
+        { Vector3( 1.0f, -1.0f, 0.0f), Vector2(1.0f, 1.0f) }
     };
 
     vertexBuffer = resources->createDefaultBuffer(vertices, sizeof(vertices), D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
@@ -130,7 +162,7 @@ bool Exercise4::createTexture()
 
 bool Exercise4::createRootSignature()
 {
-    // Three root parameters: the MVP matrix as root constants (b0, vertex shader), a table with the texture SRV (t0)
+    // Three root parameters: the MVP matrix and the UV range as root constants (b0, vertex shader), a table with the texture SRV (t0)
     // and a table with the sampler (s0), both for the pixel shader. Samplers need a table of their own.
     // The flag lets the Input Assembler read the vertex buffer
     CD3DX12_DESCRIPTOR_RANGE srvRange, sampRange;
@@ -138,7 +170,7 @@ bool Exercise4::createRootSignature()
     sampRange.Init(D3D12_DESCRIPTOR_RANGE_TYPE_SAMPLER, 1, 0); // 1 sampler at s0
 
     CD3DX12_ROOT_PARAMETER rootParameters[3] = {};
-    rootParameters[0].InitAsConstants(sizeof(Matrix) / sizeof(UINT32), 0, 0, D3D12_SHADER_VISIBILITY_VERTEX);
+    rootParameters[0].InitAsConstants((sizeof(Matrix) + sizeof(float)) / sizeof(UINT32), 0, 0, D3D12_SHADER_VISIBILITY_VERTEX); // 16 floats of the matrix + the UV range
     rootParameters[1].InitAsDescriptorTable(1, &srvRange, D3D12_SHADER_VISIBILITY_PIXEL);
     rootParameters[2].InitAsDescriptorTable(1, &sampRange, D3D12_SHADER_VISIBILITY_PIXEL);
 
