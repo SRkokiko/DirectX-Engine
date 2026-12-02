@@ -55,6 +55,9 @@
     <ClCompile Include="Views\ViewAbout.cpp">
       <Filter>Views</Filter>
     </ClCompile>
+    <ClCompile Include="Views\ViewExerciseControls.cpp">
+      <Filter>Views</Filter>
+    </ClCompile>
     <ClCompile Include="Views\ViewTimers.cpp">
       <Filter>Views</Filter>
     </ClCompile>
@@ -143,6 +146,9 @@
       <Filter>Views</Filter>
     </ClInclude>
     <ClInclude Include="Views\ViewAbout.h">
+      <Filter>Views</Filter>
+    </ClInclude>
+    <ClInclude Include="Views\ViewExerciseControls.h">
       <Filter>Views</Filter>
     </ClInclude>
     <ClInclude Include="Views\ViewTimers.h">

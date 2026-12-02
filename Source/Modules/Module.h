@@ -52,6 +52,14 @@ public:
     {
     }
 
+    /**
+     * @brief Builds the module's ImGui controls (its own window). Only called by ViewExerciseControls, from ModuleEditor::render(),
+     * so it runs inside the ImGui frame. Modules without controls leave it empty.
+     */
+    virtual void drawGui()
+    {
+    }
+
     virtual bool cleanUp()
 	{ 
 		return true; 

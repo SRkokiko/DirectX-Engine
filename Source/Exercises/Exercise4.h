@@ -32,8 +32,11 @@ public:
      */
     bool init() override;
 
+    /** @brief Builds the ImGui window that switches the sampler and controls the UV range, the quad scale and its rotation. */
+    void drawGui() override;
+
     /**
-     * @brief Shows the sampler controls, binds the depth buffer, draws the quad and emits the debug grid and axes,
+     * @brief Binds the depth buffer, draws the quad and emits the debug grid and axes,
      * which ModuleDebugDraw records at the end of the frame.
      * Runs between ModuleD3D12::preRender() and postRender(), which handle the list reset,
      * the PRESENT <-> RENDER_TARGET barriers and the submission.
@@ -65,7 +68,7 @@ private:
     ComPtr<ID3D12RootSignature> rootSignature;
     ComPtr<ID3D12PipelineState> pso;
 
-    // Controlled from the ImGui window
+    // Controlled from the ImGui window (drawGui)
     int filter = ModuleSampler::FILTER_LINEAR;
     int addressMode = ModuleSampler::ADDRESS_WRAP;
     float uvRange = 1.4f;       // extent of the UVs centred on 0.5 (1.4 = [-0.2, 1.2])

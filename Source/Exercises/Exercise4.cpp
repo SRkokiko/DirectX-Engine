@@ -22,13 +22,8 @@ bool Exercise4::init()
     return createVertexBuffer() && createTexture() && createRootSignature() && createPSO();
 }
 
-void Exercise4::render()
+void Exercise4::drawGui()
 {
-    // ImGui is already inside a frame: ModuleEditor::preRender() called NewFrame before any render(),
-    // so this only works from render(), not from update() or preRender().
-    // TODO: exercises know about ImGui here, while only ModuleEditor should. We could add a drawGui() interface
-    // that exercises implement and a ViewExerciseControls (owned by ModuleEditor, given the hub through its
-    // constructor) that iterates the active exercises and calls it, so the hub itself never touches ImGui.
     if (ImGui::Begin("Exercise 4: Samplers"))
     {
         ImGui::Combo("Filter", &filter, "Point\0Linear\0Anisotropic\0");
@@ -44,7 +39,10 @@ void Exercise4::render()
         }
     }
     ImGui::End();
+}
 
+void Exercise4::render()
+{
     ID3D12GraphicsCommandList* commandList = d3d12->getCommandList();
 
     UINT width, height;

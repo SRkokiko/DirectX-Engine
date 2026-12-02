@@ -7,6 +7,7 @@
 #include "Views/View.h"
 #include "Views/ViewAbout.h"
 #include "Views/ViewImGuiDemo.h"
+#include "Views/ViewExerciseControls.h"
 #include "Views/ViewLog.h"
 #include "Views/ViewTimers.h"
 
@@ -22,6 +23,7 @@ bool ModuleEditor::init()
 {
     imguiPass = std::make_unique<ImGuiPass>(d3d12->getDevice(), hWnd);
 
+    views.add("Exercise controls", [this]() -> std::unique_ptr<Module> { return std::make_unique<ViewExerciseControls>(exerciseHub->getExercises()); }, true);
     views.add("ImGui demo", []() -> std::unique_ptr<Module> { return std::make_unique<ViewImGuiDemo>(); });
     views.add("Timers", [this]() -> std::unique_ptr<Module> { return std::make_unique<ViewTimers>(time); });
     views.add("Log", []() -> std::unique_ptr<Module> { return std::make_unique<ViewLog>(); });

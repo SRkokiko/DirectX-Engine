@@ -122,6 +122,7 @@
     <ClInclude Include="Modules\ModuleExerciseHub.h" />
     <ClInclude Include="Views\ViewImGuiDemo.h" />
     <ClInclude Include="Views\ViewAbout.h" />
+    <ClInclude Include="Views\ViewExerciseControls.h" />
     <ClInclude Include="Views\ViewTimers.h" />
     <ClInclude Include="Views\View.h" />
     <ClInclude Include="Modules\ModuleResources.h" />
@@ -231,6 +232,7 @@
     <ClCompile Include="Modules\ModuleExerciseHub.cpp" />
     <ClCompile Include="Views\ViewImGuiDemo.cpp" />
     <ClCompile Include="Views\ViewAbout.cpp" />
+    <ClCompile Include="Views\ViewExerciseControls.cpp" />
     <ClCompile Include="Views\ViewTimers.cpp" />
     <ClCompile Include="Modules\ModuleResources.cpp" />
     <ClCompile Include="Modules\ModuleShaderDescriptors.cpp" />
