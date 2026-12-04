@@ -29,7 +29,7 @@ bool ModuleExerciseHub::init()
     exercises.add("Exercise 1: Clear", [this]() -> std::unique_ptr<Module> { return std::make_unique<Exercise1>(d3d12); });
     exercises.add("Exercise 2: Triangle", [this]() -> std::unique_ptr<Module> { return std::make_unique<Exercise2>(d3d12, resources); });
     exercises.add("Exercise 3: 3D Triangle", [this]() -> std::unique_ptr<Module> { return std::make_unique<Exercise3>(d3d12, resources, camera); });
-    exercises.add("Exercise 4: Textured Quad", [this]() -> std::unique_ptr<Module> { return std::make_unique<Exercise4>(d3d12, resources, shaderDescriptors, samplers, camera); });
+    exercises.add("Exercise 4: Textured Quad", [this]() -> std::unique_ptr<Module> { return std::make_unique<Exercise4>(d3d12, resources, shaderDescriptors, samplers, camera); }, true);
     return true;
 }
 

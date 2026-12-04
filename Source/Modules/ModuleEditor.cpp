@@ -25,9 +25,9 @@ bool ModuleEditor::init()
     imguiPass = std::make_unique<ImGuiPass>(d3d12->getDevice(), hWnd);
 
     views.add("Exercise controls", [this]() -> std::unique_ptr<Module> { return std::make_unique<ViewExerciseControls>(exerciseHub->getExercises()); }, true);
-    views.add("Camera", [this]() -> std::unique_ptr<Module> { return std::make_unique<ViewCamera>(camera); });
+    views.add("Camera", [this]() -> std::unique_ptr<Module> { return std::make_unique<ViewCamera>(camera); }, true);
     views.add("ImGui demo", []() -> std::unique_ptr<Module> { return std::make_unique<ViewImGuiDemo>(); });
-    views.add("Timers", [this]() -> std::unique_ptr<Module> { return std::make_unique<ViewTimers>(time); });
+    views.add("Timers", [this]() -> std::unique_ptr<Module> { return std::make_unique<ViewTimers>(time); }, true);
     views.add("Log", []() -> std::unique_ptr<Module> { return std::make_unique<ViewLog>(); });
     views.add("About", []() -> std::unique_ptr<Module> { return std::make_unique<ViewAbout>(); });
     return true;
