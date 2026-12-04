@@ -16,6 +16,7 @@ class ModuleD3D12;
  * Reads Keyboard::Get()/Mouse::Get() directly, so ModuleInput only has to be created before it.
  * Must be registered after ModuleD3D12 and ModuleInput and before the modules that use the camera (ModuleExerciseHub).
  *
+ * Emits the ground grid and the world axes (dd:: primitives that ModuleDebugDraw records), so it must be registered before ModuleDebugDraw.
  * Its settings are edited from drawGui(), shown by ViewCamera. It also owns the background color, which ModuleExerciseHub clears with.
  *
  * TODO: orbit.
@@ -32,6 +33,9 @@ public:
 
     /** @brief Applies the input to the camera, scaled by time.realDt, not the game dt (which is 0 while stopped). */
     void update(const FrameTime& time) override;
+
+    /** @brief Emits the grid and the axes, if enabled. */
+    void render() override;
 
     /** @brief Builds the camera settings: pose, FOVs, planes, speeds and background color. */
     void drawGui() override;
@@ -56,6 +60,8 @@ private:
 
     float moveSpeed = 5.0f;                              // World units per second
     float sprintMultiplier = 2.0f;                       // Applied while Shift is held
+    bool showGrid = true;
+
     float rotationSpeed = 0.15f;                         // Degrees per pixel of mouse movement
     float wheelSpeed = 2.0f;                             // World units per wheel notch
 

@@ -26,7 +26,7 @@ void Exercise2::render()
     UINT width, height;
     d3d12->getBackBufferSize(width, height);
 
-    // NOTE: ModuleExerciseHub already cleared the back buffer and bound it as the render target.
+    // NOTE: ModuleExerciseHub already cleared the back buffer and the depth buffer and bound both as the render target.
     
     // The list was reset without a PSO, so everything the draw needs is set here
     commandList->SetGraphicsRootSignature(rootSignature.Get());
@@ -127,6 +127,7 @@ bool Exercise2::createPSO()
     psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
     psoDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
     psoDesc.NumRenderTargets = 1;
+    psoDesc.DSVFormat = DXGI_FORMAT_D32_FLOAT; // Must match the bound DSV; the depth state stays zeroed, so no depth test
     psoDesc.SampleDesc = { 1, 0 };
     psoDesc.SampleMask = 0xffffffff;
     psoDesc.RasterizerState = CD3DX12_RASTERIZER_DESC(D3D12_DEFAULT);

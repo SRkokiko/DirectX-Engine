@@ -6,7 +6,6 @@
 class ModuleD3D12;
 class ModuleResources;
 class ModuleShaderDescriptors;
-class ModuleDebugDraw;
 class ModuleCamera;
 
 /**
@@ -23,10 +22,9 @@ public:
      * @param resources Used to create the vertex buffer and load the texture.
      * @param shaderDescriptors Provides the heap slot for the texture's SRV.
      * @param samplers Provides the sampler heap and the sampler used to read the texture.
-     * @param debugDraw Records the grid and axes this exercise emits.
      * @param camera Provides the view and projection matrices.
      */
-    Exercise4(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleDebugDraw* debugDraw, ModuleCamera* camera);
+    Exercise4(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleCamera* camera);
 
     /**
      * @brief Creates the vertex buffer (and its view), loads the texture and its SRV, the root signature and the PSO.
@@ -38,8 +36,7 @@ public:
     void drawGui() override;
 
     /**
-     * @brief Binds the depth buffer, draws the quad and emits the debug grid and axes,
-     * which ModuleDebugDraw records at the end of the frame.
+     * @brief Draws the quad into the render target and depth buffer the hub bound.
      * Runs between ModuleD3D12::preRender() and postRender(), which handle the list reset,
      * the PRESENT <-> RENDER_TARGET barriers and the submission.
      */
@@ -59,7 +56,6 @@ private:
     ModuleResources* resources = nullptr;
     ModuleShaderDescriptors* shaderDescriptors = nullptr;
     ModuleSampler* samplers = nullptr;
-    ModuleDebugDraw* debugDraw = nullptr;
     ModuleCamera* camera = nullptr;
 
     ComPtr<ID3D12Resource> vertexBuffer;

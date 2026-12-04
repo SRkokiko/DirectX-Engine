@@ -4,7 +4,6 @@
 
 class ModuleD3D12;
 class ModuleResources;
-class ModuleDebugDraw;
 class ModuleCamera;
 
 /**
@@ -17,10 +16,9 @@ public:
     /**
      * @param d3d12 Provides the device and the frame's command list.
      * @param resources Used to create the vertex buffer.
-     * @param debugDraw Records the grid and axes this exercise emits.
      * @param camera Provides the view and projection matrices.
      */
-    Exercise3(ModuleD3D12* d3d12, ModuleResources* resources, ModuleDebugDraw* debugDraw, ModuleCamera* camera);
+    Exercise3(ModuleD3D12* d3d12, ModuleResources* resources, ModuleCamera* camera);
 
     /**
      * @brief Creates the vertex buffer (and its view), the root signature and the PSO.
@@ -29,8 +27,7 @@ public:
     bool init() override;
 
     /**
-     * @brief Binds the depth buffer, draws the triangle and emits the debug grid and axes, which ModuleDebugDraw
-     * records at the end of the frame.
+     * @brief Draws the triangle into the render target and depth buffer the hub bound.
      * Runs between ModuleD3D12::preRender() and postRender(), which handle the list reset,
      * the PRESENT <-> RENDER_TARGET barriers and the submission.
      */
@@ -47,7 +44,6 @@ private:
 private:
     ModuleD3D12* d3d12 = nullptr;
     ModuleResources* resources = nullptr;
-    ModuleDebugDraw* debugDraw = nullptr;
     ModuleCamera* camera = nullptr;
 
     ComPtr<ID3D12Resource> vertexBuffer;

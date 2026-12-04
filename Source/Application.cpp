@@ -39,17 +39,13 @@ Application::Application(int argc, wchar_t** argv, void* hWnd)
     ModuleCamera* camera = cameraOwned.get();
     modules.push_back(std::move(cameraOwned));
 
-    // Registered after the exercises, but they need a pointer to it
-    auto debugDrawOwned = std::make_unique<ModuleDebugDraw>(d3d12);
-    ModuleDebugDraw* debugDraw = debugDrawOwned.get();
-
     // Hosts the exercises; they are toggled from its "Exercises" menu, which ModuleEditor draws
-    auto exerciseHubOwned = std::make_unique<ModuleExerciseHub>(d3d12, resources, shaderDescriptors, samplers, debugDraw, camera);
+    auto exerciseHubOwned = std::make_unique<ModuleExerciseHub>(d3d12, resources, shaderDescriptors, samplers, camera);
     ModuleExerciseHub* exerciseHub = exerciseHubOwned.get();
     modules.push_back(std::move(exerciseHubOwned));
 
-    // After the exercises that emit dd:: primitives and before the UI: records them once
-    modules.push_back(std::move(debugDrawOwned));
+    // After the modules that emit dd:: primitives (camera, exercises) and before the UI: records them once
+    modules.push_back(std::make_unique<ModuleDebugDraw>(d3d12, camera));
 
     // Last: hosts the views and records the UI on top of everything the other modules drew
     modules.push_back(std::make_unique<ModuleEditor>(d3d12, exerciseHub, camera, (HWND)hWnd, &clock));

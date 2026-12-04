@@ -7,7 +7,6 @@ class ModuleD3D12;
 class ModuleResources;
 class ModuleShaderDescriptors;
 class ModuleSampler;
-class ModuleDebugDraw;
 class ModuleCamera;
 
 /**
@@ -16,8 +15,8 @@ class ModuleCamera;
  * the exercises' own controls are built by their drawGui(), which ViewExerciseControls calls.)
  *
  * Clears the back buffer once per frame, then renders the enabled exercises in registration order. They all share
- * that one back buffer, so later exercises paint over earlier ones. It is bound without a depth buffer: an exercise
- * that needs depth re-binds the render target with ModuleD3D12::getDsvHandle() and clears it itself (see Exercise3).
+ * that one back buffer, so later exercises paint over earlier ones. The depth buffer (ModuleD3D12::getDsvHandle()) is
+ * bound with it and cleared too, so every exercise's PSO must use DSVFormat = D32_FLOAT (depth test on or off).
  * Exercises are created and destroyed between frames, in update(), never while the frame's command list is open.
  *
  * Must be registered after ModuleD3D12, ModuleResources, ModuleShaderDescriptors, ModuleSampler and ModuleCamera and before ModuleEditor, which records the UI last.
@@ -25,9 +24,7 @@ class ModuleCamera;
  * TODO: render exercises into one shared offscreen texture shown with ImGui::Image in a single window.
  * Needs a render target + SRV (descriptor allocator) and resize handling. The hub's interface shouldn't change.
  * The hub would then also own the depth buffer (sized to that texture, not the window), bind and clear it for every
- * exercise, and the one in ModuleD3D12 would move here. Exercise3 could then drop its own OMSetRenderTargets and
- * ClearDepthStencilView, and ModuleDebugDraw would no longer depend on the exercise having bound the depth buffer.
- * Every geometry exercise would need a D32_FLOAT PSO (Exercise2 doesn't have one yet).
+ * exercise, and the one in ModuleD3D12 would move here.
  */
 class ModuleExerciseHub : public Module
 {
@@ -38,10 +35,9 @@ public:
      * @param resources Handed to the exercises that create buffers.
      * @param shaderDescriptors Handed to the exercises that bind textures.
      * @param samplers Handed to the exercises that sample textures.
-     * @param debugDraw Handed to the exercises that draw debug primitives.
      * @param camera Handed to the exercises that need the view and projection matrices.
      */
-    ModuleExerciseHub(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleDebugDraw* debugDraw, ModuleCamera* camera);
+    ModuleExerciseHub(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleCamera* camera);
     ~ModuleExerciseHub() override;
 
     /** @brief Registers the exercises and enables the default ones. */
@@ -52,7 +48,7 @@ public:
 
     void preRender() override;
 
-    /** @brief Clears the back buffer, then renders the enabled exercises. */
+    /** @brief Clears the back buffer and the depth buffer and binds them, then renders the enabled exercises. */
     void render() override;
 
     /** @brief The exercise list, so ModuleEditor can draw its "Exercises" menu in the main menu bar it owns. */
@@ -69,7 +65,6 @@ private:
     ModuleResources* resources = nullptr;
     ModuleShaderDescriptors* shaderDescriptors = nullptr;
     ModuleSampler* samplers = nullptr;
-    ModuleDebugDraw* debugDraw = nullptr;
     ModuleCamera* camera = nullptr;
 
     ToggleList exercises;

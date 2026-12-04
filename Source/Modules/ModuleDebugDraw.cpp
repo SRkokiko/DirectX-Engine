@@ -3,8 +3,9 @@
 
 #include "Passes/DebugDrawPass.h"
 #include "ModuleD3D12.h"
+#include "ModuleCamera.h"
 
-ModuleDebugDraw::ModuleDebugDraw(ModuleD3D12* d3d12) : d3d12(d3d12)
+ModuleDebugDraw::ModuleDebugDraw(ModuleD3D12* d3d12, ModuleCamera* camera) : d3d12(d3d12), camera(camera)
 {
 }
 
@@ -18,14 +19,10 @@ bool ModuleDebugDraw::init()
 
 void ModuleDebugDraw::render()
 {
-    if (!hasCamera)
-        return;
-
     UINT width, height;
     d3d12->getBackBufferSize(width, height);
 
-    debugDrawPass->record(d3d12->getCommandList(), width, height, view, proj);
-    hasCamera = false;
+    debugDrawPass->record(d3d12->getCommandList(), width, height, camera->getCamera().getView(), camera->getCamera().getProj());
 }
 
 bool ModuleDebugDraw::cleanUp()
@@ -35,11 +32,4 @@ bool ModuleDebugDraw::cleanUp()
 
     debugDrawPass.reset();
     return true;
-}
-
-void ModuleDebugDraw::setCamera(const Matrix& view, const Matrix& proj)
-{
-    this->view = view;
-    this->proj = proj;
-    hasCamera = true;
 }

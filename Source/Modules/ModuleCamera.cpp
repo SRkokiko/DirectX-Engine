@@ -76,6 +76,16 @@ void ModuleCamera::update(const FrameTime& time)
     camera.translate(direction * speed * dt);
 }
 
+void ModuleCamera::render()
+{
+    if (!showGrid)
+        return;
+
+    // Orientation aids: floor grid on the XZ plane and the XYZ axes at the world origin
+    dd::xzSquareGrid(-10.0f, 10.0f, 0.0f, 1.0f, dd::colors::LightGray);
+    dd::axisTriad(ddConvert(Matrix::Identity), 0.1f, 1.0f);
+}
+
 void ModuleCamera::drawGui()
 {
     if (ImGui::Button("Reset pose"))
@@ -101,8 +111,9 @@ void ModuleCamera::drawGui()
     ImGui::SliderFloat("Wheel speed", &wheelSpeed, 0.1f, 20.0f, "%.1f u/notch", ImGuiSliderFlags_Logarithmic);
     ImGui::SliderFloat("Rotation speed", &rotationSpeed, 0.01f, 1.0f, "%.2f deg/px", ImGuiSliderFlags_Logarithmic);
 
-    ImGui::SeparatorText("Background");
-    ImGui::ColorEdit3("Color", &backgroundColor.x);
+    ImGui::SeparatorText("Scene");
+    ImGui::Checkbox("Show grid and axes", &showGrid);
+    ImGui::ColorEdit3("Background color", &backgroundColor.x);
 }
 
 void ModuleCamera::resetPose()

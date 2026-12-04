@@ -5,7 +5,6 @@
 #include "Modules/ModuleResources.h"
 #include "Modules/ModuleShaderDescriptors.h"
 #include "Modules/ModuleSampler.h"
-#include "Modules/ModuleDebugDraw.h"
 #include "Modules/ModuleCamera.h"
 
 #include "ReadData.h"
@@ -14,7 +13,7 @@
 // Public interface
 // ---------------------------------------------------------------------------
 
-Exercise4::Exercise4(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleDebugDraw* debugDraw, ModuleCamera* camera) : d3d12(d3d12), resources(resources), shaderDescriptors(shaderDescriptors), samplers(samplers), debugDraw(debugDraw), camera(camera)
+Exercise4::Exercise4(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleCamera* camera) : d3d12(d3d12), resources(resources), shaderDescriptors(shaderDescriptors), samplers(samplers), camera(camera)
 {
 }
 
@@ -49,12 +48,7 @@ void Exercise4::render()
     UINT width, height;
     d3d12->getBackBufferSize(width, height);
 
-    // NOTE: ModuleExerciseHub already cleared the back buffer, but bound it without a depth buffer.
-    // Re-bind the same render target together with the DSV (so only this exercise needs a D32_FLOAT PSO) and clear the depth
-    const D3D12_CPU_DESCRIPTOR_HANDLE rtv = d3d12->getCurrentRtvHandle();
-    const D3D12_CPU_DESCRIPTOR_HANDLE dsv = d3d12->getDsvHandle();
-    commandList->OMSetRenderTargets(1, &rtv, FALSE, &dsv);
-    commandList->ClearDepthStencilView(dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+    // NOTE: ModuleExerciseHub already cleared the back buffer and the depth buffer and bound both as the render target.
 
     // The list was reset without a PSO, so everything the draw needs is set here
     commandList->SetGraphicsRootSignature(rootSignature.Get());
@@ -94,12 +88,6 @@ void Exercise4::render()
     commandList->SetGraphicsRoot32BitConstants(0, sizeof(Constants) / sizeof(UINT32), &constants, 0);
 
     commandList->DrawInstanced(6, 1, 0, 0);
-
-    // Orientation aids: floor grid on the XZ plane and the XYZ axes at the world origin.
-    // ModuleDebugDraw draws them at the end of the frame into the render target and depth buffer bound above
-    dd::xzSquareGrid(-10.0f, 10.0f, 0.0f, 1.0f, dd::colors::LightGray);
-    dd::axisTriad(ddConvert(Matrix::Identity), 0.1f, 1.0f);
-    debugDraw->setCamera(view, proj);
 }
 
 bool Exercise4::cleanUp()
