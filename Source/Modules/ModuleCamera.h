@@ -3,6 +3,10 @@
 #include "Module.h"
 #include "Core/Camera.h"
 
+// Nested State types can't be forward declared
+#include "Keyboard.h"
+#include "Mouse.h"
+
 class ModuleD3D12;
 
 /**
@@ -10,6 +14,7 @@ class ModuleD3D12;
  *
  * Controls (like Unity's fly mode): hold the right mouse button and move the mouse to look around, then WASD to move
  * on the camera's plane, Q/E down/up. Shift doubles the speed. The mouse wheel dollies forward/backward.
+ * Alt + left mouse button orbits around the focus point (the world origin for now) and "F" frames it.
  *
  * It is an editor tool, so it runs on the real frame time (TimeState::realDt) and keeps working while the game clock is stopped.
  *
@@ -18,8 +23,6 @@ class ModuleD3D12;
  *
  * Emits the ground grid and the world axes (dd:: primitives that ModuleDebugDraw records), so it must be registered before ModuleDebugDraw.
  * Its settings are edited from drawGui(), shown by ViewCamera. It also owns the background color, which ModuleExerciseHub clears with.
- *
- * TODO: orbit.
  */
 class ModuleCamera : public Module
 {
@@ -51,11 +54,33 @@ public:
 private:
     void resetPose();
 
+    // Pieces of update(), in the order they run
+    /** @brief Enters/leaves look or orbit mode from the buttons and switches the mouse between absolute and relative. */
+    void updateDragMode(const Mouse::State& mouseState, const Keyboard::State& keys);
+    /** @brief "F" frames the focus sphere. */
+    void updateFocusKey(const Keyboard::State& keys);
+    /** @brief Dollies along the view direction. */
+    void updateWheel(const Mouse::State& mouseState);
+    /** @brief Turns the camera by the mouse delta; while orbiting it also stays on the sphere around the focus. */
+    void updateRotation(const Mouse::State& mouseState);
+    /** @brief WASD/QE fly movement, scaled by dt. */
+    void updateMovement(const Keyboard::State& keys, float dt);
+
+    /** @brief Backs the camera off along its view direction until the focus sphere fits the view. */
+    void focusOnOrigin();
+
+    enum class DragMode { None, Look, Orbit };
+
 private:
     ModuleD3D12* d3d12 = nullptr;
     Camera camera;
 
-    bool looking = false;
+    DragMode dragMode = DragMode::None;
+    bool fWasDown = false;                               // Edge detection for the focus key
+
+    // TODO: replace with the selected object's bounds once there is selection
+    Vector3 focusCenter = Vector3::Zero;
+    float focusRadius = 2.0f;                            // Used by "F" to decide how far to back off
     int lastWheel = 0;                                   // Mouse::State::scrollWheelValue is cumulative: keep the previous one to get the delta
 
     float moveSpeed = 5.0f;                              // World units per second

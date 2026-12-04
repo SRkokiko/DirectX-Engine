@@ -6,6 +6,12 @@
 #include "Keyboard.h"
 #include "Mouse.h"
 
+#include <algorithm>
+
+// ---------------------------------------------------------------------------
+// Public interface
+// ---------------------------------------------------------------------------
+
 ModuleCamera::ModuleCamera(ModuleD3D12* d3d12) : d3d12(d3d12)
 {
 }
@@ -25,55 +31,21 @@ void ModuleCamera::update(const FrameTime& time)
     // Not the game dt: it is 0 while the clock is stopped, and the camera must stay usable then
     const float dt = time.realDt;
 
-    Mouse& mouse = Mouse::Get();
-    const Mouse::State mouseState = mouse.GetState();
-
-    // Start looking only if the click wasn't on an ImGui window; keep looking until the button is released
-    const bool wantsLook = mouseState.rightButton && (looking || !ImGui::GetIO().WantCaptureMouse);
-
-    if (wantsLook != looking)
-    {
-        // Relative mode hides the cursor and reports movement as deltas
-        mouse.SetMode(wantsLook ? Mouse::MODE_RELATIVE : Mouse::MODE_ABSOLUTE);
-        looking = wantsLook;
-    }
-
-    // Wheel: dolly along the view direction. A notch is a fixed distance, not a rate, so no dt.
-    // The previous value is always updated, or a scroll over a window would be applied later
-    const int wheelDelta = mouseState.scrollWheelValue - lastWheel;
-    lastWheel = mouseState.scrollWheelValue;
-    if (wheelDelta != 0 && (looking || !ImGui::GetIO().WantCaptureMouse))
-        camera.translate(Vector3(0.0f, 0.0f, float(wheelDelta) / WHEEL_DELTA * wheelSpeed));
-
-    if (!looking)
-        return;
-
-    // Mouse::SetMode takes effect a message later: until then x/y are still absolute screen coordinates, not deltas,
-    // so only rotate once the state says it is relative (otherwise the camera spins by the cursor position on the first frame)
-    if (mouseState.positionMode == Mouse::MODE_RELATIVE)
-    {
-        // Dragging right turns right, dragging down looks down. Mouse deltas are per event, not per second: no dt
-        const float radiansPerPixel = XMConvertToRadians(rotationSpeed);
-        camera.rotate(-float(mouseState.x) * radiansPerPixel, -float(mouseState.y) * radiansPerPixel);
-    }
-
+    const Mouse::State mouseState = Mouse::Get().GetState();
     const Keyboard::State keys = Keyboard::Get().GetState();
 
-    Vector3 direction = Vector3::Zero;
-    if (keys.W) direction.z += 1.0f;
-    if (keys.S) direction.z -= 1.0f;
-    if (keys.D) direction.x += 1.0f;
-    if (keys.A) direction.x -= 1.0f;
-    if (keys.E) direction.y += 1.0f;
-    if (keys.Q) direction.y -= 1.0f;
+    updateDragMode(mouseState, keys);
+    updateFocusKey(keys);
+    updateWheel(mouseState);
 
-    if (direction == Vector3::Zero)
+    if (dragMode == DragMode::None)
         return;
 
-    // Normalized so diagonals aren't faster; scaled by the real dt so the speed doesn't depend on the frame rate
-    direction.Normalize();
-    const float speed = moveSpeed * (keys.LeftShift || keys.RightShift ? sprintMultiplier : 1.0f);
-    camera.translate(direction * speed * dt);
+    updateRotation(mouseState);
+
+    // No flying while orbiting
+    if (dragMode == DragMode::Look)
+        updateMovement(keys, dt);
 }
 
 void ModuleCamera::render()
@@ -110,18 +82,107 @@ void ModuleCamera::drawGui()
     ImGui::SliderFloat("Sprint multiplier", &sprintMultiplier, 1.0f, 10.0f, "x%.1f");
     ImGui::SliderFloat("Wheel speed", &wheelSpeed, 0.1f, 20.0f, "%.1f u/notch", ImGuiSliderFlags_Logarithmic);
     ImGui::SliderFloat("Rotation speed", &rotationSpeed, 0.01f, 1.0f, "%.2f deg/px", ImGuiSliderFlags_Logarithmic);
+    ImGui::SliderFloat("Focus radius", &focusRadius, 0.1f, 100.0f, "%.1f", ImGuiSliderFlags_Logarithmic);
 
     ImGui::SeparatorText("Scene");
     ImGui::Checkbox("Show grid and axes", &showGrid);
     ImGui::ColorEdit3("Background color", &backgroundColor.x);
 }
 
+void ModuleCamera::resize(unsigned width, unsigned height)
+{
+    camera.aspect = float(width) / float(height);
+}
+
+// ---------------------------------------------------------------------------
+// Private helpers
+// ---------------------------------------------------------------------------
+
 void ModuleCamera::resetPose()
 {
     camera.lookAt(Vector3(0.0f, 10.0f, 10.0f), Vector3::Zero);
 }
 
-void ModuleCamera::resize(unsigned width, unsigned height)
+void ModuleCamera::updateDragMode(const Mouse::State& mouseState, const Keyboard::State& keys)
 {
-    camera.aspect = float(width) / float(height);
+    const bool alt = keys.LeftAlt || keys.RightAlt;
+    const bool uiWantsMouse = ImGui::GetIO().WantCaptureMouse;
+
+    // Start dragging only if the click wasn't on an ImGui window; keep going until the button is released
+    DragMode wanted = DragMode::None;
+    if (mouseState.leftButton && alt && (dragMode == DragMode::Orbit || !uiWantsMouse))
+        wanted = DragMode::Orbit;
+    else if (mouseState.rightButton && (dragMode == DragMode::Look || !uiWantsMouse))
+        wanted = DragMode::Look;
+
+    if (wanted != dragMode)
+    {
+        // Relative mode hides the cursor and reports movement as deltas
+        Mouse::Get().SetMode(wanted != DragMode::None ? Mouse::MODE_RELATIVE : Mouse::MODE_ABSOLUTE);
+        dragMode = wanted;
+    }
+}
+
+void ModuleCamera::updateFocusKey(const Keyboard::State& keys)
+{
+    // Edge-triggered so holding the key doesn't re-frame every frame; ignored while typing in ImGui
+    if (keys.F && !fWasDown && !ImGui::GetIO().WantCaptureKeyboard)
+        focusOnOrigin();
+    fWasDown = keys.F;
+}
+
+void ModuleCamera::updateWheel(const Mouse::State& mouseState)
+{
+    // Wheel: dolly along the view direction. A notch is a fixed distance, not a rate, so no dt.
+    // The previous value is always updated, or a scroll over a window would be applied later
+    const int wheelDelta = mouseState.scrollWheelValue - lastWheel;
+    lastWheel = mouseState.scrollWheelValue;
+    if (wheelDelta != 0 && (dragMode != DragMode::None || !ImGui::GetIO().WantCaptureMouse))
+        camera.translate(Vector3(0.0f, 0.0f, float(wheelDelta) / WHEEL_DELTA * wheelSpeed));
+}
+
+void ModuleCamera::updateRotation(const Mouse::State& mouseState)
+{
+    // Mouse::SetMode takes effect a message later: until then x/y are still absolute screen coordinates, not deltas,
+    // so only rotate once the state says it is relative (otherwise the camera spins by the cursor position on the first frame)
+    if (mouseState.positionMode != Mouse::MODE_RELATIVE)
+        return;
+
+    // Dragging right turns right, dragging down looks down. Mouse deltas are per event, not per second: no dt
+    const float radiansPerPixel = XMConvertToRadians(rotationSpeed);
+    const float distance = Vector3::Distance(camera.position, focusCenter);
+    camera.rotate(-float(mouseState.x) * radiansPerPixel, -float(mouseState.y) * radiansPerPixel);
+
+    // Orbit: after turning, slide back onto the sphere around the focus so it stays centered at the same distance
+    if (dragMode == DragMode::Orbit)
+        camera.position = focusCenter - camera.getForward() * distance;
+}
+
+void ModuleCamera::updateMovement(const Keyboard::State& keys, float dt)
+{
+    Vector3 direction = Vector3::Zero;
+    if (keys.W) direction.z += 1.0f;
+    if (keys.S) direction.z -= 1.0f;
+    if (keys.D) direction.x += 1.0f;
+    if (keys.A) direction.x -= 1.0f;
+    if (keys.E) direction.y += 1.0f;
+    if (keys.Q) direction.y -= 1.0f;
+
+    if (direction == Vector3::Zero)
+        return;
+
+    // Normalized so diagonals aren't faster; scaled by the real dt so the speed doesn't depend on the frame rate
+    direction.Normalize();
+    const float speed = moveSpeed * (keys.LeftShift || keys.RightShift ? sprintMultiplier : 1.0f);
+    camera.translate(direction * speed * dt);
+}
+
+void ModuleCamera::focusOnOrigin()
+{
+    // Distance at which the sphere fits the tighter of the two FOVs
+    const float halfFov = 0.5f * std::min(camera.verticalFov, camera.getHorizontalFov());
+    const float distance = focusRadius / sinf(halfFov);
+
+    // Keep the current view direction; just back off along it
+    camera.position = focusCenter - camera.getForward() * distance;
 }
