@@ -3,6 +3,7 @@
 
 #include "ModuleD3D12.h"
 #include "ModuleResources.h"
+#include "ModuleCamera.h"
 #include "Exercises/Exercise1.h"
 #include "Exercises/Exercise2.h"
 #include "Exercises/Exercise3.h"
@@ -48,7 +49,7 @@ void ModuleExerciseHub::render()
     ID3D12GraphicsCommandList* commandList = d3d12->getCommandList();
 
     const D3D12_CPU_DESCRIPTOR_HANDLE rtv = d3d12->getCurrentRtvHandle();
-    const float clearColor[4] = { 0.1f, 0.1f, 0.1f, 1.0f };
+    const float* clearColor = &camera->getBackgroundColor().x;
     commandList->OMSetRenderTargets(1, &rtv, FALSE, nullptr);
     commandList->ClearRenderTargetView(rtv, clearColor, 0, nullptr);
 

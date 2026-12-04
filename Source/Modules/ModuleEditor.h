@@ -5,6 +5,7 @@
 
 class ModuleD3D12;
 class ModuleExerciseHub;
+class ModuleCamera;
 class ImGuiPass;
 class Clock;
 
@@ -25,10 +26,11 @@ public:
     /**
      * @param d3d12 Provides the device and the frame's command list.
      * @param exerciseHub Its "Exercises" menu is drawn in the main menu bar.
+     * @param camera Its settings window is a view.
      * @param hWnd Window that feeds input to ImGui.
      * @param time Handed to the views that show or control the timers.
      */
-    ModuleEditor(ModuleD3D12* d3d12, ModuleExerciseHub* exerciseHub, HWND hWnd, Clock* time);
+    ModuleEditor(ModuleD3D12* d3d12, ModuleExerciseHub* exerciseHub, ModuleCamera* camera, HWND hWnd, Clock* time);
     ~ModuleEditor() override;
 
     /**
@@ -58,6 +60,7 @@ public:
 private:
     ModuleD3D12* d3d12 = nullptr;
     ModuleExerciseHub* exerciseHub = nullptr;
+    ModuleCamera* camera = nullptr;
     HWND hWnd = nullptr;
     Clock* time = nullptr;
 

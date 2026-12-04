@@ -6,6 +6,7 @@
 #include "ModuleExerciseHub.h"
 #include "Views/View.h"
 #include "Views/ViewAbout.h"
+#include "Views/ViewCamera.h"
 #include "Views/ViewImGuiDemo.h"
 #include "Views/ViewExerciseControls.h"
 #include "Views/ViewLog.h"
@@ -13,7 +14,7 @@
 
 #include "imgui.h"
 
-ModuleEditor::ModuleEditor(ModuleD3D12* d3d12, ModuleExerciseHub* exerciseHub, HWND hWnd, Clock* time) : d3d12(d3d12), exerciseHub(exerciseHub), hWnd(hWnd), time(time), views(d3d12)
+ModuleEditor::ModuleEditor(ModuleD3D12* d3d12, ModuleExerciseHub* exerciseHub, ModuleCamera* camera, HWND hWnd, Clock* time) : d3d12(d3d12), exerciseHub(exerciseHub), camera(camera), hWnd(hWnd), time(time), views(d3d12)
 {
 }
 
@@ -24,6 +25,7 @@ bool ModuleEditor::init()
     imguiPass = std::make_unique<ImGuiPass>(d3d12->getDevice(), hWnd);
 
     views.add("Exercise controls", [this]() -> std::unique_ptr<Module> { return std::make_unique<ViewExerciseControls>(exerciseHub->getExercises()); }, true);
+    views.add("Camera", [this]() -> std::unique_ptr<Module> { return std::make_unique<ViewCamera>(camera); });
     views.add("ImGui demo", []() -> std::unique_ptr<Module> { return std::make_unique<ViewImGuiDemo>(); });
     views.add("Timers", [this]() -> std::unique_ptr<Module> { return std::make_unique<ViewTimers>(time); });
     views.add("Log", []() -> std::unique_ptr<Module> { return std::make_unique<ViewLog>(); });

@@ -52,7 +52,7 @@ Application::Application(int argc, wchar_t** argv, void* hWnd)
     modules.push_back(std::move(debugDrawOwned));
 
     // Last: hosts the views and records the UI on top of everything the other modules drew
-    modules.push_back(std::make_unique<ModuleEditor>(d3d12, exerciseHub, (HWND)hWnd, &clock));
+    modules.push_back(std::make_unique<ModuleEditor>(d3d12, exerciseHub, camera, (HWND)hWnd, &clock));
 }
 
 Application::~Application()

@@ -12,7 +12,7 @@ ModuleCamera::ModuleCamera(ModuleD3D12* d3d12) : d3d12(d3d12)
 
 bool ModuleCamera::init()
 {
-    camera.lookAt(Vector3(0.0f, 10.0f, 10.0f), Vector3::Zero);
+    resetPose();
 
     UINT width, height;
     d3d12->getBackBufferSize(width, height);
@@ -38,11 +38,24 @@ void ModuleCamera::update(const FrameTime& time)
         looking = wantsLook;
     }
 
+    // Wheel: dolly along the view direction. A notch is a fixed distance, not a rate, so no dt.
+    // The previous value is always updated, or a scroll over a window would be applied later
+    const int wheelDelta = mouseState.scrollWheelValue - lastWheel;
+    lastWheel = mouseState.scrollWheelValue;
+    if (wheelDelta != 0 && (looking || !ImGui::GetIO().WantCaptureMouse))
+        camera.translate(Vector3(0.0f, 0.0f, float(wheelDelta) / WHEEL_DELTA * wheelSpeed));
+
     if (!looking)
         return;
 
-    // Dragging right turns right, dragging down looks down. Mouse deltas are per event, not per second: no dt
-    camera.rotate(-float(mouseState.x) * rotationSpeed, -float(mouseState.y) * rotationSpeed);
+    // Mouse::SetMode takes effect a message later: until then x/y are still absolute screen coordinates, not deltas,
+    // so only rotate once the state says it is relative (otherwise the camera spins by the cursor position on the first frame)
+    if (mouseState.positionMode == Mouse::MODE_RELATIVE)
+    {
+        // Dragging right turns right, dragging down looks down. Mouse deltas are per event, not per second: no dt
+        const float radiansPerPixel = XMConvertToRadians(rotationSpeed);
+        camera.rotate(-float(mouseState.x) * radiansPerPixel, -float(mouseState.y) * radiansPerPixel);
+    }
 
     const Keyboard::State keys = Keyboard::Get().GetState();
 
@@ -61,6 +74,40 @@ void ModuleCamera::update(const FrameTime& time)
     direction.Normalize();
     const float speed = moveSpeed * (keys.LeftShift || keys.RightShift ? sprintMultiplier : 1.0f);
     camera.translate(direction * speed * dt);
+}
+
+void ModuleCamera::drawGui()
+{
+    if (ImGui::Button("Reset pose"))
+        resetPose();
+
+    ImGui::DragFloat3("Position", &camera.position.x, 0.1f);
+
+    // Vertical FOV is what is stored; the horizontal one follows the aspect, so it changes when the window is resized
+    ImGui::SeparatorText("Projection");
+    ImGui::SliderAngle("Vertical FOV", &camera.verticalFov, 10.0f, 120.0f);
+    float horizontalFov = camera.getHorizontalFov();
+    if (ImGui::SliderAngle("Horizontal FOV", &horizontalFov, 10.0f, 150.0f))
+        camera.setHorizontalFov(horizontalFov);
+
+    // Keeps near > 0 and far > near, or the projection matrix breaks
+    constexpr float MIN_GAP = 0.01f;
+    ImGui::DragFloat("Near plane", &camera.nearPlane, 0.01f, 0.001f, camera.farPlane - MIN_GAP, "%.3f", ImGuiSliderFlags_AlwaysClamp);
+    ImGui::DragFloat("Far plane", &camera.farPlane, 1.0f, camera.nearPlane + MIN_GAP, 100000.0f, "%.1f", ImGuiSliderFlags_AlwaysClamp);
+
+    ImGui::SeparatorText("Controls");
+    ImGui::SliderFloat("Move speed", &moveSpeed, 0.5f, 50.0f, "%.1f u/s", ImGuiSliderFlags_Logarithmic);
+    ImGui::SliderFloat("Sprint multiplier", &sprintMultiplier, 1.0f, 10.0f, "x%.1f");
+    ImGui::SliderFloat("Wheel speed", &wheelSpeed, 0.1f, 20.0f, "%.1f u/notch", ImGuiSliderFlags_Logarithmic);
+    ImGui::SliderFloat("Rotation speed", &rotationSpeed, 0.01f, 1.0f, "%.2f deg/px", ImGuiSliderFlags_Logarithmic);
+
+    ImGui::SeparatorText("Background");
+    ImGui::ColorEdit3("Color", &backgroundColor.x);
+}
+
+void ModuleCamera::resetPose()
+{
+    camera.lookAt(Vector3(0.0f, 10.0f, 10.0f), Vector3::Zero);
 }
 
 void ModuleCamera::resize(unsigned width, unsigned height)

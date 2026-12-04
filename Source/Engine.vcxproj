@@ -126,6 +126,7 @@
     <ClInclude Include="Views\ViewAbout.h" />
     <ClInclude Include="Views\ViewExerciseControls.h" />
     <ClInclude Include="Views\ViewTimers.h" />
+    <ClInclude Include="Views\ViewCamera.h" />
     <ClInclude Include="Views\View.h" />
     <ClInclude Include="Modules\ModuleResources.h" />
     <ClInclude Include="Modules\ModuleShaderDescriptors.h" />
@@ -239,6 +240,7 @@
     <ClCompile Include="Views\ViewAbout.cpp" />
     <ClCompile Include="Views\ViewExerciseControls.cpp" />
     <ClCompile Include="Views\ViewTimers.cpp" />
+    <ClCompile Include="Views\ViewCamera.cpp" />
     <ClCompile Include="Modules\ModuleResources.cpp" />
     <ClCompile Include="Modules\ModuleShaderDescriptors.cpp" />
     <ClCompile Include="Modules\ModuleSampler.cpp" />
