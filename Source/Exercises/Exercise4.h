@@ -7,6 +7,7 @@ class ModuleD3D12;
 class ModuleResources;
 class ModuleShaderDescriptors;
 class ModuleDebugDraw;
+class ModuleCamera;
 
 /**
  * @brief Exercise 4: draws a quad at the origin with texture coordinates outside [0, 1] (to show the address modes),
@@ -23,8 +24,9 @@ public:
      * @param shaderDescriptors Provides the heap slot for the texture's SRV.
      * @param samplers Provides the sampler heap and the sampler used to read the texture.
      * @param debugDraw Records the grid and axes this exercise emits.
+     * @param camera Provides the view and projection matrices.
      */
-    Exercise4(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleDebugDraw* debugDraw);
+    Exercise4(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleDebugDraw* debugDraw, ModuleCamera* camera);
 
     /**
      * @brief Creates the vertex buffer (and its view), loads the texture and its SRV, the root signature and the PSO.
@@ -58,6 +60,7 @@ private:
     ModuleShaderDescriptors* shaderDescriptors = nullptr;
     ModuleSampler* samplers = nullptr;
     ModuleDebugDraw* debugDraw = nullptr;
+    ModuleCamera* camera = nullptr;
 
     ComPtr<ID3D12Resource> vertexBuffer;
     D3D12_VERTEX_BUFFER_VIEW vertexBufferView = {};

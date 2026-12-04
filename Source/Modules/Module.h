@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Globals.h"
+#include "Core/FrameTime.h"
 
 class Module
 {
@@ -34,9 +35,10 @@ public:
 
 	/**
 	 * @brief Called once per frame before rendering.
-	 * @param dt Duration of the last frame in seconds; multiply any per-frame movement by it.
+	 * @param time Duration of the last frame in seconds. Multiply simulation movement by time.dt (0 while the clock is stopped);
+	 * editor tools that must keep working while stopped use time.realDt.
 	 */
-	virtual void update(float dt)
+	virtual void update(const FrameTime& time)
 	{
 	}
 

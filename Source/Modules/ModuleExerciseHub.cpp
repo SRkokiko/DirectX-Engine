@@ -12,7 +12,7 @@
 // Public interface
 // ---------------------------------------------------------------------------
 
-ModuleExerciseHub::ModuleExerciseHub(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleDebugDraw* debugDraw) : d3d12(d3d12), resources(resources), shaderDescriptors(shaderDescriptors), samplers(samplers), debugDraw(debugDraw), exercises(d3d12)
+ModuleExerciseHub::ModuleExerciseHub(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleDebugDraw* debugDraw, ModuleCamera* camera) : d3d12(d3d12), resources(resources), shaderDescriptors(shaderDescriptors), samplers(samplers), debugDraw(debugDraw), camera(camera), exercises(d3d12)
 {
 }
 
@@ -27,15 +27,15 @@ bool ModuleExerciseHub::init()
     // Register exercises that clear the back buffer first, or they erase the ones before them
     exercises.add("Exercise 1: Clear", [this]() -> std::unique_ptr<Module> { return std::make_unique<Exercise1>(d3d12); });
     exercises.add("Exercise 2: Triangle", [this]() -> std::unique_ptr<Module> { return std::make_unique<Exercise2>(d3d12, resources); });
-    exercises.add("Exercise 3: 3D Triangle", [this]() -> std::unique_ptr<Module> { return std::make_unique<Exercise3>(d3d12, resources, debugDraw); });
-    exercises.add("Exercise 4: Textured Quad", [this]() -> std::unique_ptr<Module> { return std::make_unique<Exercise4>(d3d12, resources, shaderDescriptors, samplers, debugDraw); });
+    exercises.add("Exercise 3: 3D Triangle", [this]() -> std::unique_ptr<Module> { return std::make_unique<Exercise3>(d3d12, resources, debugDraw, camera); });
+    exercises.add("Exercise 4: Textured Quad", [this]() -> std::unique_ptr<Module> { return std::make_unique<Exercise4>(d3d12, resources, shaderDescriptors, samplers, debugDraw, camera); });
     return true;
 }
 
-void ModuleExerciseHub::update(float dt)
+void ModuleExerciseHub::update(const FrameTime& time)
 {
     exercises.sync();
-    exercises.forEach([dt](Module& module) { module.update(dt); });
+    exercises.forEach([&time](Module& module) { module.update(time); });
 }
 
 void ModuleExerciseHub::preRender()

@@ -7,6 +7,7 @@
 #include "Modules/ModuleSampler.h"
 #include "Modules/ModuleExerciseHub.h"
 #include "Modules/ModuleDebugDraw.h"
+#include "Modules/ModuleCamera.h"
 #include "Modules/ModuleEditor.h"
 #include "Core/Clock.h"
 
@@ -34,12 +35,16 @@ Application::Application(int argc, wchar_t** argv, void* hWnd)
     ModuleSampler* samplers = samplersOwned.get();
     modules.push_back(std::move(samplersOwned));
 
+    auto cameraOwned = std::make_unique<ModuleCamera>(d3d12);
+    ModuleCamera* camera = cameraOwned.get();
+    modules.push_back(std::move(cameraOwned));
+
     // Registered after the exercises, but they need a pointer to it
     auto debugDrawOwned = std::make_unique<ModuleDebugDraw>(d3d12);
     ModuleDebugDraw* debugDraw = debugDrawOwned.get();
 
     // Hosts the exercises; they are toggled from its "Exercises" menu, which ModuleEditor draws
-    auto exerciseHubOwned = std::make_unique<ModuleExerciseHub>(d3d12, resources, shaderDescriptors, samplers, debugDraw);
+    auto exerciseHubOwned = std::make_unique<ModuleExerciseHub>(d3d12, resources, shaderDescriptors, samplers, debugDraw, camera);
     ModuleExerciseHub* exerciseHub = exerciseHubOwned.get();
     modules.push_back(std::move(exerciseHubOwned));
 
@@ -81,7 +86,7 @@ void Application::update()
     if (!paused)
     {
         for (auto it = modules.begin(); it != modules.end(); ++it)
-            (*it)->update(clock.getDeltaTime());
+            (*it)->update(clock.getFrameTime());
 
         for (auto it = modules.begin(); it != modules.end(); ++it)
             (*it)->preRender();

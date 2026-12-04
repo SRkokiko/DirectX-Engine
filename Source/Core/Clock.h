@@ -1,12 +1,13 @@
 #pragma once
 
 #include "Timer.h"
+#include "FrameTime.h"
 
 #include <array>
 
 /**
  * @brief All of Clock's timing state. `dt` is what drives the simulation, so Clock is the only one that
- * writes it; everyone else reads it through getDeltaTime() or the const getState() (the Timers view does the latter).
+ * writes it; everyone else reads it through getFrameTime() or the const getState() (the Timers view does the latter).
  */
 struct TimeState
 {
@@ -27,7 +28,7 @@ struct TimeState
  * Not a Module: Application owns it as a member and drives it explicitly. Application::update calls beginFrame() before
  * the modules' update, and Application::init reports the init duration through markInitDone().
  *
- * dt is read-only for everyone else: use getDeltaTime() (or getState()).
+ * dt is read-only for everyone else: use getFrameTime() (or getState()).
  */
 class Clock
 {
@@ -57,10 +58,10 @@ public:
     void markInitDone(uint64_t initUs);
 
     /**
-     * @brief Game dt in seconds: what every module's update() receives.
-     * It is the last frame's duration while playing, 0 while stopped, and STEP_DT for the frame of a step().
+     * @brief What every module's update() receives. `dt` is the game dt: the last frame's duration while playing,
+     * 0 while stopped, and STEP_DT for the frame of a step(). `realDt` is the real duration, whatever the play state.
      */
-    float getDeltaTime() const { return state.dt; }
+    FrameTime getFrameTime() const { return { state.dt, state.realDt }; }
 
     /** @brief Resumes the simulation. */
     void play() { playing = true; stepRequested = false; }

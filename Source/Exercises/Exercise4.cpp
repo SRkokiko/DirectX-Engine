@@ -6,6 +6,7 @@
 #include "Modules/ModuleShaderDescriptors.h"
 #include "Modules/ModuleSampler.h"
 #include "Modules/ModuleDebugDraw.h"
+#include "Modules/ModuleCamera.h"
 
 #include "ReadData.h"
 
@@ -13,7 +14,7 @@
 // Public interface
 // ---------------------------------------------------------------------------
 
-Exercise4::Exercise4(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleDebugDraw* debugDraw) : d3d12(d3d12), resources(resources), shaderDescriptors(shaderDescriptors), samplers(samplers), debugDraw(debugDraw)
+Exercise4::Exercise4(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleDebugDraw* debugDraw, ModuleCamera* camera) : d3d12(d3d12), resources(resources), shaderDescriptors(shaderDescriptors), samplers(samplers), debugDraw(debugDraw), camera(camera)
 {
 }
 
@@ -75,9 +76,8 @@ void Exercise4::render()
     commandList->RSSetScissorRects(1, &scissor);
 
     const Matrix model = Matrix::CreateScale(quadScale) * Matrix::CreateRotationX(XMConvertToRadians(rotationX));
-    const Matrix view = Matrix::CreateLookAt(Vector3(0.0f, 10.0f, 10.0f), Vector3::Zero, Vector3::Up);
-    const float aspect = float(width) / float(height);
-    const Matrix proj = Matrix::CreatePerspectiveFieldOfView(XM_PIDIV4, aspect, 0.1f, 1000.0f);
+    const Matrix view = camera->getCamera().getView();
+    const Matrix proj = camera->getCamera().getProj();
 
     // Mirrors the vertex shader's cbuffer: the MVP matrix followed by the UV range
     struct Constants

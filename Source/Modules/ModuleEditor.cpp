@@ -31,10 +31,10 @@ bool ModuleEditor::init()
     return true;
 }
 
-void ModuleEditor::update(float dt)
+void ModuleEditor::update(const FrameTime& time)
 {
     views.sync();
-    views.forEach([dt](Module& module) { module.update(dt); });
+    views.forEach([&time](Module& module) { module.update(time); });
 }
 
 void ModuleEditor::preRender()

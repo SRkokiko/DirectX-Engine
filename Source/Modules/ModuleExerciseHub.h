@@ -8,6 +8,7 @@ class ModuleResources;
 class ModuleShaderDescriptors;
 class ModuleSampler;
 class ModuleDebugDraw;
+class ModuleCamera;
 
 /**
  * @brief Hosts every exercise; each one is enabled/disabled from the "Exercises" menu that ModuleEditor draws.
@@ -19,7 +20,7 @@ class ModuleDebugDraw;
  * that needs depth re-binds the render target with ModuleD3D12::getDsvHandle() and clears it itself (see Exercise3).
  * Exercises are created and destroyed between frames, in update(), never while the frame's command list is open.
  *
- * Must be registered after ModuleD3D12, ModuleResources, ModuleShaderDescriptors and ModuleSampler and before ModuleEditor, which records the UI last.
+ * Must be registered after ModuleD3D12, ModuleResources, ModuleShaderDescriptors, ModuleSampler and ModuleCamera and before ModuleEditor, which records the UI last.
  *
  * TODO: render exercises into one shared offscreen texture shown with ImGui::Image in a single window.
  * Needs a render target + SRV (descriptor allocator) and resize handling. The hub's interface shouldn't change.
@@ -38,15 +39,16 @@ public:
      * @param shaderDescriptors Handed to the exercises that bind textures.
      * @param samplers Handed to the exercises that sample textures.
      * @param debugDraw Handed to the exercises that draw debug primitives.
+     * @param camera Handed to the exercises that need the view and projection matrices.
      */
-    ModuleExerciseHub(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleDebugDraw* debugDraw);
+    ModuleExerciseHub(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleDebugDraw* debugDraw, ModuleCamera* camera);
     ~ModuleExerciseHub() override;
 
     /** @brief Registers the exercises and enables the default ones. */
     bool init() override;
 
     /** @brief Applies pending enable/disable changes, then updates the enabled exercises. */
-    void update(float dt) override;
+    void update(const FrameTime& time) override;
 
     void preRender() override;
 
@@ -68,6 +70,7 @@ private:
     ModuleShaderDescriptors* shaderDescriptors = nullptr;
     ModuleSampler* samplers = nullptr;
     ModuleDebugDraw* debugDraw = nullptr;
+    ModuleCamera* camera = nullptr;
 
     ToggleList exercises;
 };

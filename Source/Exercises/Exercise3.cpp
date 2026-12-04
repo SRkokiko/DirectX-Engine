@@ -4,6 +4,7 @@
 #include "Modules/ModuleD3D12.h"
 #include "Modules/ModuleResources.h"
 #include "Modules/ModuleDebugDraw.h"
+#include "Modules/ModuleCamera.h"
 
 #include "ReadData.h"
 
@@ -11,7 +12,7 @@
 // Public interface
 // ---------------------------------------------------------------------------
 
-Exercise3::Exercise3(ModuleD3D12* d3d12, ModuleResources* resources, ModuleDebugDraw* debugDraw) : d3d12(d3d12), resources(resources), debugDraw(debugDraw)
+Exercise3::Exercise3(ModuleD3D12* d3d12, ModuleResources* resources, ModuleDebugDraw* debugDraw, ModuleCamera* camera) : d3d12(d3d12), resources(resources), debugDraw(debugDraw), camera(camera)
 {
 }
 
@@ -46,9 +47,8 @@ void Exercise3::render()
     commandList->RSSetScissorRects(1, &scissor);
 
     const Matrix model = Matrix::Identity;
-    const Matrix view = Matrix::CreateLookAt(Vector3(0.0f, 10.0f, 10.0f), Vector3::Zero, Vector3::Up);
-    const float aspect = float(width) / float(height);
-    const Matrix proj = Matrix::CreatePerspectiveFieldOfView(XM_PIDIV4, aspect, 0.1f, 1000.0f);
+    const Matrix view = camera->getCamera().getView();
+    const Matrix proj = camera->getCamera().getProj();
     const Matrix mvp = (model * view * proj).Transpose(); // SimpleMath is row-major and pre-multiplies; HLSL expects column-major, hence the transpose
 
     // Must come after SetGraphicsRootSignature: the signature defines the layout, the command list holds the values

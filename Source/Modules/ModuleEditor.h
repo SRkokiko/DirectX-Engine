@@ -38,7 +38,7 @@ public:
     bool init() override;
 
     /** @brief Applies pending enable/disable changes, then updates the enabled views. */
-    void update(float dt) override;
+    void update(const FrameTime& time) override;
 
     /**
      * @brief Starts the ImGui frame. ImGui calls are only valid from here on: modules registered before the editor

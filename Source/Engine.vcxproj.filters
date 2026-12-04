@@ -20,6 +20,12 @@
       <Filter>Passes</Filter>
     </ClCompile>
     <ClCompile Include="Keyboard.cpp" />
+    <ClCompile Include="Modules\ModuleCamera.cpp">
+      <Filter>Modules</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Camera.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
     <ClCompile Include="Modules\ModuleInput.cpp">
       <Filter>Modules</Filter>
     </ClCompile>
@@ -106,6 +112,12 @@
     <ClInclude Include="Modules\Module.h">
       <Filter>Modules</Filter>
     </ClInclude>
+    <ClInclude Include="Modules\ModuleCamera.h">
+      <Filter>Modules</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Camera.h">
+      <Filter>Core</Filter>
+    </ClInclude>
     <ClInclude Include="Modules\ModuleInput.h">
       <Filter>Modules</Filter>
     </ClInclude>
@@ -174,6 +186,9 @@
     </ClInclude>
     <ClInclude Include="Views\ViewLog.h">
       <Filter>Views</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\FrameTime.h">
+      <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Core\Timer.h">
       <Filter>Core</Filter>

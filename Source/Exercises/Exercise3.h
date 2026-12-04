@@ -5,6 +5,7 @@
 class ModuleD3D12;
 class ModuleResources;
 class ModuleDebugDraw;
+class ModuleCamera;
 
 /**
  * @brief Exercise 3: draws a 3D triangle whose vertices are given in local space and transformed by an MVP matrix.
@@ -17,8 +18,9 @@ public:
      * @param d3d12 Provides the device and the frame's command list.
      * @param resources Used to create the vertex buffer.
      * @param debugDraw Records the grid and axes this exercise emits.
+     * @param camera Provides the view and projection matrices.
      */
-    Exercise3(ModuleD3D12* d3d12, ModuleResources* resources, ModuleDebugDraw* debugDraw);
+    Exercise3(ModuleD3D12* d3d12, ModuleResources* resources, ModuleDebugDraw* debugDraw, ModuleCamera* camera);
 
     /**
      * @brief Creates the vertex buffer (and its view), the root signature and the PSO.
@@ -46,6 +48,7 @@ private:
     ModuleD3D12* d3d12 = nullptr;
     ModuleResources* resources = nullptr;
     ModuleDebugDraw* debugDraw = nullptr;
+    ModuleCamera* camera = nullptr;
 
     ComPtr<ID3D12Resource> vertexBuffer;
     D3D12_VERTEX_BUFFER_VIEW vertexBufferView = {};
