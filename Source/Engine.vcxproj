@@ -47,11 +47,13 @@
     <LinkIncremental>true</LinkIncremental>
     <OutDir>$(SolutionDir)build\out\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(SolutionDir)build\tmp\$(Platform)\$(Configuration)\</IntDir>
+    <TargetName>DirectXEngine</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>$(SolutionDir)build\out\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(SolutionDir)build\tmp\$(Platform)\$(Configuration)\</IntDir>
+    <TargetName>DirectXEngine</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
