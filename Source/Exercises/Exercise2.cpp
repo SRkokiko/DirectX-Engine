@@ -22,6 +22,7 @@ bool Exercise2::init()
 void Exercise2::render()
 {
     ID3D12GraphicsCommandList* commandList = d3d12->getCommandList();
+    BEGIN_EVENT(commandList, "Exercise 2");
 
     UINT width, height;
     d3d12->getBackBufferSize(width, height);
@@ -40,6 +41,7 @@ void Exercise2::render()
     commandList->RSSetScissorRects(1, &scissor);
 
     commandList->DrawInstanced(3, 1, 0, 0);
+    END_EVENT(commandList);
 }
 
 bool Exercise2::cleanUp()
@@ -68,6 +70,8 @@ bool Exercise2::createVertexBuffer()
     if (!vertexBuffer)
         return false;
 
+    vertexBuffer->SetName(L"Exercise2 Triangle VB");
+
     // A vertex buffer view needs no descriptor heap: it is just address, total size and stride
     vertexBufferView.BufferLocation = vertexBuffer->GetGPUVirtualAddress();
     vertexBufferView.SizeInBytes = sizeof(vertices);
@@ -94,6 +98,8 @@ bool Exercise2::createRootSignature()
         LOG_ERROR("Failed to create root signature");
         return false;
     }
+
+    rootSignature->SetName(L"Exercise2 Root Signature");
 
     return true;
 }
@@ -138,6 +144,8 @@ bool Exercise2::createPSO()
         LOG_ERROR("Failed to create the Exercise2 PSO");
         return false;
     }
+
+    pso->SetName(L"Exercise2 PSO");
 
     return true;
 }

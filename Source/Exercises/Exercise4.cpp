@@ -44,6 +44,7 @@ void Exercise4::drawGui()
 void Exercise4::render()
 {
     ID3D12GraphicsCommandList* commandList = d3d12->getCommandList();
+    BEGIN_EVENT(commandList, "Exercise 4");
 
     UINT width, height;
     d3d12->getBackBufferSize(width, height);
@@ -88,6 +89,7 @@ void Exercise4::render()
     commandList->SetGraphicsRoot32BitConstants(0, sizeof(Constants) / sizeof(UINT32), &constants, 0);
 
     commandList->DrawInstanced(6, 1, 0, 0);
+    END_EVENT(commandList);
 }
 
 bool Exercise4::cleanUp()
@@ -127,6 +129,8 @@ bool Exercise4::createVertexBuffer()
     if (!vertexBuffer)
         return false;
 
+    vertexBuffer->SetName(L"Exercise4 Quad VB");
+
     // A vertex buffer view needs no descriptor heap: it is just address, total size and stride
     vertexBufferView.BufferLocation = vertexBuffer->GetGPUVirtualAddress();
     vertexBufferView.SizeInBytes = sizeof(vertices);
@@ -140,6 +144,8 @@ bool Exercise4::createTexture()
     texture = resources->createTextureFromFile("Assets/Textures/dog.dds");
     if (!texture)
         return false;
+
+    texture->SetName(L"Exercise4 dog.dds");
 
     // nullptr desc: default SRV of the whole texture, all its mips
     textureSrvIndex = shaderDescriptors->createSRV(texture.Get());
@@ -175,6 +181,8 @@ bool Exercise4::createRootSignature()
         LOG_ERROR("Failed to create root signature");
         return false;
     }
+
+    rootSignature->SetName(L"Exercise4 Root Signature");
 
     return true;
 }
@@ -221,6 +229,8 @@ bool Exercise4::createPSO()
         LOG_ERROR("Failed to create the Exercise4 PSO");
         return false;
     }
+
+    pso->SetName(L"Exercise4 PSO");
 
     return true;
 }

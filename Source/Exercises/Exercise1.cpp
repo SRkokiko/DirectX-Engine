@@ -10,7 +10,9 @@ Exercise1::Exercise1(ModuleD3D12* d3d12) : d3d12(d3d12)
 void Exercise1::render()
 {
     ID3D12GraphicsCommandList* commandList = d3d12->getCommandList();
+    BEGIN_EVENT(commandList, "Exercise 1");
 
     const float clearColor[4] = { 1.0f, 0.41f, 0.71f, 1.0f };
     commandList->ClearRenderTargetView(d3d12->getCurrentRtvHandle(), clearColor, 0, nullptr);
+    END_EVENT(commandList);
 }
