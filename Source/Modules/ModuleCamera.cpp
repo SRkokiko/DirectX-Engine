@@ -50,12 +50,11 @@ void ModuleCamera::update(const FrameTime& time)
 
 void ModuleCamera::render()
 {
-    if (!showGrid)
-        return;
-
     // Orientation aids: floor grid on the XZ plane and the XYZ axes at the world origin
-    dd::xzSquareGrid(-10.0f, 10.0f, 0.0f, 1.0f, dd::colors::LightGray);
-    dd::axisTriad(ddConvert(Matrix::Identity), 0.1f, 1.0f);
+    if (showGrid)
+        dd::xzSquareGrid(-10.0f, 10.0f, 0.0f, 1.0f, dd::colors::LightGray);
+    if (showAxes)
+        dd::axisTriad(ddConvert(Matrix::Identity), 0.1f, 1.0f);
 }
 
 void ModuleCamera::drawGui()
@@ -85,7 +84,8 @@ void ModuleCamera::drawGui()
     ImGui::SliderFloat("Focus radius", &focusRadius, 0.1f, 100.0f, "%.1f", ImGuiSliderFlags_Logarithmic);
 
     ImGui::SeparatorText("Scene");
-    ImGui::Checkbox("Show grid and axes", &showGrid);
+    ImGui::Checkbox("Show grid", &showGrid);
+    ImGui::Checkbox("Show axes", &showAxes);
     ImGui::ColorEdit3("Background color", &backgroundColor.x);
 }
 
