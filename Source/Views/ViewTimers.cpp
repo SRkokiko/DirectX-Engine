@@ -16,6 +16,9 @@ ViewTimers::ViewTimers(Clock* time) : time(time)
 
 void ViewTimers::render()
 {
+    // Default layout (FirstUseEver: a saved imgui.ini wins): top-right corner
+    const ImGuiViewport* viewport = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(ImVec2(viewport->WorkPos.x + viewport->WorkSize.x - 10.0f, viewport->WorkPos.y + 10.0f), ImGuiCond_FirstUseEver, ImVec2(1.0f, 0.0f));
     if (!ImGui::Begin("Timers", &open, ImGuiWindowFlags_AlwaysAutoResize))
     {
         ImGui::End();

@@ -24,6 +24,10 @@ bool Exercise4::init()
 
 void Exercise4::drawGui()
 {
+    // Default layout (FirstUseEver: a saved imgui.ini wins): top-left, above the Camera view
+    const ImVec2 workPos = ImGui::GetMainViewport()->WorkPos;
+    ImGui::SetNextWindowPos(ImVec2(workPos.x + 10.0f, workPos.y + 10.0f), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(360.0f, 190.0f), ImGuiCond_FirstUseEver);
     if (ImGui::Begin("Exercise 4: Samplers"))
     {
         ImGui::Combo("Filter", &filter, "Point\0Linear\0Anisotropic\0");

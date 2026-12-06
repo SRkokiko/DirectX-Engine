@@ -30,6 +30,9 @@ namespace
 
 void ViewAbout::render()
 {
+    // Default layout (FirstUseEver: a saved imgui.ini wins): centered
+    const ImGuiViewport* viewport = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(viewport->GetCenter(), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
     if (!ImGui::Begin("About", &open, ImGuiWindowFlags_AlwaysAutoResize))
     {
         ImGui::End();

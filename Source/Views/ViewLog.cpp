@@ -7,6 +7,10 @@
 
 void ViewLog::render()
 {
+    // Default layout (FirstUseEver: a saved imgui.ini wins): bottom-right corner
+    const ImGuiViewport* viewport = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(ImVec2(viewport->WorkPos.x + viewport->WorkSize.x - 10.0f, viewport->WorkPos.y + viewport->WorkSize.y - 10.0f), ImGuiCond_FirstUseEver, ImVec2(1.0f, 1.0f));
+    ImGui::SetNextWindowSize(ImVec2(700.0f, 220.0f), ImGuiCond_FirstUseEver);
     if (!ImGui::Begin("Log", &open))
     {
         ImGui::End();
