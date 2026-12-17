@@ -92,4 +92,12 @@ private:
     float wheelSpeed = 2.0f;                             // World units per wheel notch
 
     Color backgroundColor = Color(0.1f, 0.1f, 0.1f, 1.0f);
-};
+
+public:
+    // Called by ViewScene every frame it is rendered
+    void setSceneHovered(bool hovered) { sceneHovered = hovered; }
+    void setSceneSize(unsigned w, unsigned h) { camera.aspect = float(w) / float(h); }
+
+private:
+    bool sceneHovered = false;
+    bool inputAllowed = false;

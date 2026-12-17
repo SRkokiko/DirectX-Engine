@@ -28,6 +28,10 @@ bool ModuleCamera::init()
 
 void ModuleCamera::update(const FrameTime& time)
 {
+
+    inputAllowed = sceneHovered;
+    sceneHovered = false;
+
     // Not the game dt: it is 0 while the clock is stopped, and the camera must stay usable then
     const float dt = time.realDt;
 
@@ -106,7 +110,7 @@ void ModuleCamera::resetPose()
 void ModuleCamera::updateDragMode(const Mouse::State& mouseState, const Keyboard::State& keys)
 {
     const bool alt = keys.LeftAlt || keys.RightAlt;
-    const bool uiWantsMouse = ImGui::GetIO().WantCaptureMouse;
+    const bool uiWantsMouse = !inputAllowed;
 
     // Start dragging only if the click wasn't on an ImGui window; keep going until the button is released
     DragMode wanted = DragMode::None;
@@ -126,7 +130,7 @@ void ModuleCamera::updateDragMode(const Mouse::State& mouseState, const Keyboard
 void ModuleCamera::updateFocusKey(const Keyboard::State& keys)
 {
     // Edge-triggered so holding the key doesn't re-frame every frame; ignored while typing in ImGui
-    if (keys.F && !fWasDown && !ImGui::GetIO().WantCaptureKeyboard)
+    if (keys.F && !fWasDown && inputAllowed)
         focusOnOrigin();
     fWasDown = keys.F;
 }
@@ -137,7 +141,7 @@ void ModuleCamera::updateWheel(const Mouse::State& mouseState)
     // The previous value is always updated, or a scroll over a window would be applied later
     const int wheelDelta = mouseState.scrollWheelValue - lastWheel;
     lastWheel = mouseState.scrollWheelValue;
-    if (wheelDelta != 0 && (dragMode != DragMode::None || !ImGui::GetIO().WantCaptureMouse))
+    if (wheelDelta != 0 && (dragMode != DragMode::None || inputAllowed))
         camera.translate(Vector3(0.0f, 0.0f, float(wheelDelta) / WHEEL_DELTA * wheelSpeed));
 }
 
