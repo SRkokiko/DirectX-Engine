@@ -24,26 +24,25 @@ bool ModuleEditor::init()
 {
     imguiPass = std::make_unique<ImGuiPass>(d3d12->getDevice(), hWnd);
 
-    views.add("Exercise controls", [this]() -> std::unique_ptr<Module> { return std::make_unique<ViewExerciseControls>(exerciseHub->getExercises()); }, true);
-    views.add("Camera", [this]() -> std::unique_ptr<Module> { return std::make_unique<ViewCamera>(camera); }, true);
-    views.add("ImGui demo", []() -> std::unique_ptr<Module> { return std::make_unique<ViewImGuiDemo>(); });
-    views.add("Timers", [this]() -> std::unique_ptr<Module> { return std::make_unique<ViewTimers>(time); }, true);
-    views.add("Log", []() -> std::unique_ptr<Module> { return std::make_unique<ViewLog>(); });
-    views.add("About", []() -> std::unique_ptr<Module> { return std::make_unique<ViewAbout>(); });
+    views.add("Exercise controls", [this]() -> std::unique_ptr<View> { return std::make_unique<ViewExerciseControls>(exerciseHub->getExercises()); }, true);
+    views.add("Camera", [this]() -> std::unique_ptr<View> { return std::make_unique<ViewCamera>(camera); }, true);
+    views.add("ImGui demo", []() -> std::unique_ptr<View> { return std::make_unique<ViewImGuiDemo>(); });
+    views.add("Timers", [this]() -> std::unique_ptr<View> { return std::make_unique<ViewTimers>(time); }, true);
+    views.add("Log", []() -> std::unique_ptr<View> { return std::make_unique<ViewLog>(); });
+    views.add("About", []() -> std::unique_ptr<View> { return std::make_unique<ViewAbout>(); });
     return true;
 }
 
 void ModuleEditor::update(const FrameTime& time)
 {
     views.sync();
-    views.forEach([&time](Module& module) { module.update(time); });
+    views.forEach([&time](View& view) { view.update(time); });
 }
 
 void ModuleEditor::preRender()
 {
     // Once per frame, after ModuleD3D12::preRender() waited on the fence and before any ImGui call
     imguiPass->startFrame();
-    views.forEach([](Module& module) { module.preRender(); });
 }
 
 void ModuleEditor::render()
@@ -55,27 +54,17 @@ void ModuleEditor::render()
         ImGui::EndMainMenuBar();
     }
 
-    views.forEach([](Module& module) { module.render(); });
+    views.forEach([](View& view) { view.render(); });
 
     // A view closed with its X button: clear the flag so sync() destroys it and the menu check mark goes away
-    views.disableWhere([](const Module& module)
+    views.disableWhere([](const View& view)
     {
-        return !module.isOpen();
+        return !view.isOpen();
     });
 
     // Registered last, so every module's ImGui calls and draws are already recorded.
     // The list is still open: ModuleD3D12::postRender() closes it
     imguiPass->record(d3d12->getCommandList());
-}
-
-void ModuleEditor::postRender()
-{
-    views.forEach([](Module& module) { module.postRender(); });
-}
-
-void ModuleEditor::resize(unsigned width, unsigned height)
-{
-    views.forEach([=](Module& module) { module.resize(width, height); });
 }
 
 bool ModuleEditor::cleanUp()

@@ -3,6 +3,7 @@
 #include "View.h"
 
 #include "Core/ToggleList.h"
+#include "Modules/Module.h"
 
 /**
  * @brief View that builds the ImGui controls of every active exercise, so the exercises and the hub never touch ImGui

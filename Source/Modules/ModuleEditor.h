@@ -8,6 +8,7 @@ class ModuleExerciseHub;
 class ModuleCamera;
 class ImGuiPass;
 class Clock;
+class View;
 
 /**
  * @brief Owns the Dear ImGui context and its Win32/DX12 backends, brackets the frame's UI, and hosts the views
@@ -51,9 +52,6 @@ public:
     /** @brief Builds the "Views" menu and the enabled views, ends the ImGui frame and records its draw data into the frame's command list. */
     void render() override;
 
-    void postRender() override;
-    void resize(unsigned width, unsigned height) override;
-
     /** @brief Destroys the views, waits for the GPU and destroys the ImGui context and backends. */
     bool cleanUp() override;
 
@@ -65,5 +63,5 @@ private:
     Clock* time = nullptr;
 
     std::unique_ptr<ImGuiPass> imguiPass;
-    ToggleList<Module> views;
+    ToggleList<View> views;
 };
