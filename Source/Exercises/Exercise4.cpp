@@ -13,7 +13,7 @@
 // Public interface
 // ---------------------------------------------------------------------------
 
-Exercise4::Exercise4(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleCamera* camera) : d3d12(d3d12), resources(resources), shaderDescriptors(shaderDescriptors), samplers(samplers), camera(camera)
+Exercise4::Exercise4(const ExerciseContext& context) : d3d12(context.d3d12), resources(context.resources), shaderDescriptors(context.shaderDescriptors), samplers(context.samplers), camera(context.camera)
 {
 }
 
@@ -45,9 +45,8 @@ void Exercise4::drawGui()
     ImGui::End();
 }
 
-void Exercise4::render()
+void Exercise4::render(ID3D12GraphicsCommandList* commandList)
 {
-    ID3D12GraphicsCommandList* commandList = d3d12->getCommandList();
     BEGIN_EVENT(commandList, "Exercise 4");
 
     UINT width, height;

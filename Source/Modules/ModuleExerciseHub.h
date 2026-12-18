@@ -2,12 +2,7 @@
 
 #include "Module.h"
 #include "Core/ToggleList.h"
-
-class ModuleD3D12;
-class ModuleResources;
-class ModuleShaderDescriptors;
-class ModuleSampler;
-class ModuleCamera;
+#include "Exercises/Exercise.h"
 
 /**
  * @brief Hosts every exercise; each one is enabled/disabled from the "Exercises" menu that ModuleEditor draws.
@@ -46,26 +41,17 @@ public:
     /** @brief Applies pending enable/disable changes, then updates the enabled exercises. */
     void update(const FrameTime& time) override;
 
-    void preRender() override;
-
     /** @brief Clears the back buffer and the depth buffer and binds them, then renders the enabled exercises. */
     void render() override;
 
     /** @brief The exercise list, so ModuleEditor can draw its "Exercises" menu in the main menu bar it owns. */
-    ToggleList<Module>& getExercises() { return exercises; }
-
-    void postRender() override;
-    void resize(unsigned width, unsigned height) override;
+    ToggleList<Exercise>& getExercises() { return exercises; }
 
     /** @brief Waits for the GPU and destroys every active exercise. */
     bool cleanUp() override;
 
 private:
-    ModuleD3D12* d3d12 = nullptr;
-    ModuleResources* resources = nullptr;
-    ModuleShaderDescriptors* shaderDescriptors = nullptr;
-    ModuleSampler* samplers = nullptr;
-    ModuleCamera* camera = nullptr;
+    ExerciseContext context; // Also the hub's own d3d12 and camera
 
-    ToggleList<Module> exercises;
+    ToggleList<Exercise> exercises;
 };

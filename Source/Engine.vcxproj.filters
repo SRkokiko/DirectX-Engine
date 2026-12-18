@@ -130,6 +130,9 @@
     <ClInclude Include="Resource.h" />
     <ClInclude Include="SimpleMath.h" />
     <ClInclude Include="targetver.h" />
+    <ClInclude Include="Exercises\Exercise.h">
+      <Filter>Exercises</Filter>
+    </ClInclude>
     <ClInclude Include="Exercises\Exercise1.h">
       <Filter>Exercises</Filter>
     </ClInclude>

@@ -40,8 +40,11 @@ public:
     /** @brief Emits the grid and the axes, if enabled. */
     void render() override;
 
-    /** @brief Builds the camera settings: pose, FOVs, planes, speeds and background color. */
-    void drawGui() override;
+    /**
+     * @brief Builds the camera settings: pose, FOVs, planes, speeds and background color.
+     * Called by ViewCamera inside its window, from ModuleEditor::render(), so it runs inside the ImGui frame.
+     */
+    void drawGui();
 
     /** @brief Updates the camera's aspect ratio (so the horizontal FOV follows the window). */
     void resize(unsigned width, unsigned height) override;

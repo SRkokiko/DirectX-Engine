@@ -10,7 +10,7 @@
 // Public interface
 // ---------------------------------------------------------------------------
 
-Exercise2::Exercise2(ModuleD3D12* d3d12, ModuleResources* resources) : d3d12(d3d12), resources(resources)
+Exercise2::Exercise2(const ExerciseContext& context) : d3d12(context.d3d12), resources(context.resources)
 {
 }
 
@@ -19,9 +19,8 @@ bool Exercise2::init()
     return createVertexBuffer() && createRootSignature() && createPSO();
 }
 
-void Exercise2::render()
+void Exercise2::render(ID3D12GraphicsCommandList* commandList)
 {
-    ID3D12GraphicsCommandList* commandList = d3d12->getCommandList();
     BEGIN_EVENT(commandList, "Exercise 2");
 
     UINT width, height;

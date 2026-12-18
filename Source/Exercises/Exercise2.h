@@ -1,22 +1,16 @@
 #pragma once
 
-#include "Modules/Module.h"
-
-class ModuleD3D12;
-class ModuleResources;
+#include "Exercise.h"
 
 /**
  * @brief Exercise 2: draws a 2D triangle whose vertices are given directly in clip space.
  */
-class Exercise2 : public Module
+class Exercise2 : public Exercise
 {
 public:
 
-    /**
-     * @param d3d12 Provides the device and the frame's command list.
-     * @param resources Used to create the vertex buffer.
-     */
-    Exercise2(ModuleD3D12* d3d12, ModuleResources* resources);
+    /** @param context Uses d3d12 (device, back buffer size) and resources (vertex buffer). */
+    explicit Exercise2(const ExerciseContext& context);
 
     /**
      * @brief Creates the vertex buffer (and its view), the root signature and the PSO.
@@ -29,7 +23,7 @@ public:
      * Runs between ModuleD3D12::preRender() and postRender(), which handle the list reset,
      * the PRESENT <-> RENDER_TARGET barriers and the submission.
      */
-    void render() override;
+    void render(ID3D12GraphicsCommandList* commandList) override;
 
     /** @brief Releases the buffer, root signature and PSO. */
     bool cleanUp() override;

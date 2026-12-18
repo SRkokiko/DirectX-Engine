@@ -1,30 +1,22 @@
 #pragma once
 
-#include "Modules/Module.h"
+#include "Exercise.h"
 #include "Modules/ModuleSampler.h" // for the Filter and AddressMode enums
-
-class ModuleD3D12;
-class ModuleResources;
-class ModuleShaderDescriptors;
-class ModuleCamera;
 
 /**
  * @brief Exercise 4: draws a quad at the origin with texture coordinates outside [0, 1] (to show the address modes),
  * transformed by an MVP matrix, and textured with dog.dds. An ImGui window switches the sampler (filter and address mode)
  * at runtime and controls the UV range, the quad scale and its rotation to compare how each sampler looks.
  */
-class Exercise4 : public Module
+class Exercise4 : public Exercise
 {
 public:
 
     /**
-     * @param d3d12 Provides the device and the frame's command list.
-     * @param resources Used to create the vertex buffer and load the texture.
-     * @param shaderDescriptors Provides the heap slot for the texture's SRV.
-     * @param samplers Provides the sampler heap and the sampler used to read the texture.
-     * @param camera Provides the view and projection matrices.
+     * @param context Uses d3d12 (device, back buffer size), resources (vertex buffer, texture), shaderDescriptors (the texture's
+     * SRV slot), samplers (sampler heap) and camera (view and projection matrices).
      */
-    Exercise4(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleCamera* camera);
+    explicit Exercise4(const ExerciseContext& context);
 
     /**
      * @brief Creates the vertex buffer (and its view), loads the texture and its SRV, the root signature and the PSO.
@@ -40,7 +32,7 @@ public:
      * Runs between ModuleD3D12::preRender() and postRender(), which handle the list reset,
      * the PRESENT <-> RENDER_TARGET barriers and the submission.
      */
-    void render() override;
+    void render(ID3D12GraphicsCommandList* commandList) override;
 
     /** @brief Releases the buffer, texture, root signature and PSO. */
     bool cleanUp() override;

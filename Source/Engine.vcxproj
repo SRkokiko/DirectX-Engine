@@ -116,6 +116,7 @@
     <ClInclude Include="Modules\ModuleInput.h" />
     <ClInclude Include="Modules\ModuleCamera.h" />
     <ClInclude Include="Core\Camera.h" />
+    <ClInclude Include="Exercises\Exercise.h" />
     <ClInclude Include="Exercises\Exercise1.h" />
     <ClInclude Include="Exercises\Exercise2.h" />
     <ClInclude Include="Exercises\Exercise3.h" />

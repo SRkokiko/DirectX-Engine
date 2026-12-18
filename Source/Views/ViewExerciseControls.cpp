@@ -2,11 +2,11 @@
 #include "ViewExerciseControls.h"
 
 
-ViewExerciseControls::ViewExerciseControls(ToggleList<Module>& exercises) : exercises(exercises)
+ViewExerciseControls::ViewExerciseControls(ToggleList<Exercise>& exercises) : exercises(exercises)
 {
 }
 
 void ViewExerciseControls::render()
 {
-    exercises.forEach([](Module& module) { module.drawGui(); });
+    exercises.forEach([](Exercise& exercise) { exercise.drawGui(); });
 }
