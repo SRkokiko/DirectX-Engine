@@ -52,7 +52,7 @@ public:
     void render() override;
 
     /** @brief The exercise list, so ModuleEditor can draw its "Exercises" menu in the main menu bar it owns. */
-    ToggleList& getExercises() { return exercises; }
+    ToggleList<Module>& getExercises() { return exercises; }
 
     void postRender() override;
     void resize(unsigned width, unsigned height) override;
@@ -67,5 +67,5 @@ private:
     ModuleSampler* samplers = nullptr;
     ModuleCamera* camera = nullptr;
 
-    ToggleList exercises;
+    ToggleList<Module> exercises;
 };

@@ -65,5 +65,5 @@ private:
     Clock* time = nullptr;
 
     std::unique_ptr<ImGuiPass> imguiPass;
-    ToggleList views;
+    ToggleList<Module> views;
 };
