@@ -14,41 +14,40 @@
 
 Application::Application(int argc, wchar_t** argv, void* hWnd)
 {
-    // Modules are owned by `modules`; the raw pointers below are non-owning, handed to the constructors of the modules that depend on them
-    // TODO: take those dependencies by reference (ModuleD3D12&, ...) instead of pointer. They are never null nor reseated, so the type
-    // would say so and the members could drop the null-ability.
+    // Modules are owned by `modules`; the references below are handed to the constructors of the modules that depend on them.
+    // They stay valid because modules are destroyed in reverse registration order, so a module never outlives its dependencies
     auto d3d12Owned = std::make_unique<ModuleD3D12>((HWND)hWnd);
-    ModuleD3D12* d3d12 = d3d12Owned.get();
+    ModuleD3D12& d3d12 = *d3d12Owned;
     modules.push_back(std::move(d3d12Owned));
 
     modules.push_back(std::make_unique<ModuleInput>((HWND)hWnd));
 
     auto resourcesOwned = std::make_unique<ModuleResources>(d3d12);
-    ModuleResources* resources = resourcesOwned.get();
+    ModuleResources& resources = *resourcesOwned;
     modules.push_back(std::move(resourcesOwned));
 
     auto shaderDescriptorsOwned = std::make_unique<ModuleShaderDescriptors>(d3d12);
-    ModuleShaderDescriptors* shaderDescriptors = shaderDescriptorsOwned.get();
+    ModuleShaderDescriptors& shaderDescriptors = *shaderDescriptorsOwned;
     modules.push_back(std::move(shaderDescriptorsOwned));
 
     auto samplersOwned = std::make_unique<ModuleSampler>(d3d12);
-    ModuleSampler* samplers = samplersOwned.get();
+    ModuleSampler& samplers = *samplersOwned;
     modules.push_back(std::move(samplersOwned));
 
     auto cameraOwned = std::make_unique<ModuleCamera>(d3d12);
-    ModuleCamera* camera = cameraOwned.get();
+    ModuleCamera& camera = *cameraOwned;
     modules.push_back(std::move(cameraOwned));
 
     // Hosts the exercises; they are toggled from its "Exercises" menu, which ModuleEditor draws
     auto exerciseHubOwned = std::make_unique<ModuleExerciseHub>(d3d12, resources, shaderDescriptors, samplers, camera);
-    ModuleExerciseHub* exerciseHub = exerciseHubOwned.get();
+    ModuleExerciseHub& exerciseHub = *exerciseHubOwned;
     modules.push_back(std::move(exerciseHubOwned));
 
     // After the modules that emit dd:: primitives (camera, exercises) and before the UI: records them once
     modules.push_back(std::make_unique<ModuleDebugDraw>(d3d12, camera));
 
     // Last: hosts the views and records the UI on top of everything the other modules drew
-    modules.push_back(std::make_unique<ModuleEditor>(d3d12, exerciseHub, camera, (HWND)hWnd, &clock));
+    modules.push_back(std::make_unique<ModuleEditor>(d3d12, exerciseHub, camera, (HWND)hWnd, clock));
 }
 
 Application::~Application()

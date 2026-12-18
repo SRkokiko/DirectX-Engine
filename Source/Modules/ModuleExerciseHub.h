@@ -32,7 +32,7 @@ public:
      * @param samplers Handed to the exercises that sample textures.
      * @param camera Handed to the exercises that need the view and projection matrices.
      */
-    ModuleExerciseHub(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleCamera* camera);
+    ModuleExerciseHub(ModuleD3D12& d3d12, ModuleResources& resources, ModuleShaderDescriptors& shaderDescriptors, ModuleSampler& samplers, ModuleCamera& camera);
     ~ModuleExerciseHub() override;
 
     /** @brief Registers the exercises and enables the default ones. */

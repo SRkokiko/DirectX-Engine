@@ -31,7 +31,7 @@ public:
      * @param hWnd Window that feeds input to ImGui.
      * @param time Handed to the views that show or control the timers.
      */
-    ModuleEditor(ModuleD3D12* d3d12, ModuleExerciseHub* exerciseHub, ModuleCamera* camera, HWND hWnd, Clock* time);
+    ModuleEditor(ModuleD3D12& d3d12, ModuleExerciseHub& exerciseHub, ModuleCamera& camera, HWND hWnd, Clock& time);
     ~ModuleEditor() override;
 
     /**
@@ -56,11 +56,11 @@ public:
     bool cleanUp() override;
 
 private:
-    ModuleD3D12* d3d12 = nullptr;
-    ModuleExerciseHub* exerciseHub = nullptr;
-    ModuleCamera* camera = nullptr;
+    ModuleD3D12& d3d12;
+    ModuleExerciseHub& exerciseHub;
+    ModuleCamera& camera;
     HWND hWnd = nullptr;
-    Clock* time = nullptr;
+    Clock& time;
 
     std::unique_ptr<ImGuiPass> imguiPass;
     ToggleList<View> views;

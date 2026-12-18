@@ -39,7 +39,7 @@ public:
     /**
      * @param d3d12 Provides the device; must outlive this module.
      */
-    explicit ModuleSampler(ModuleD3D12* d3d12);
+    explicit ModuleSampler(ModuleD3D12& d3d12);
 
     /** @brief Creates the heap and writes the default samplers in it. */
     bool init() override;
@@ -60,7 +60,7 @@ private:
     void createDefaultSamplers();
 
 private:
-    ModuleD3D12* d3d12 = nullptr;
+    ModuleD3D12& d3d12;
 
     ComPtr<ID3D12DescriptorHeap> samplerHeap;
     UINT samplerDescriptorSize = 0;

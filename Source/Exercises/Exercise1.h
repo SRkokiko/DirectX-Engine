@@ -19,5 +19,5 @@ public:
     void render(ID3D12GraphicsCommandList* commandList) override;
 
 private:
-    ModuleD3D12* d3d12 = nullptr;
+    ModuleD3D12& d3d12;
 };

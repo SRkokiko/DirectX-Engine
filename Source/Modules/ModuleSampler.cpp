@@ -2,14 +2,13 @@
 #include "ModuleSampler.h"
 #include "ModuleD3D12.h"
 
-ModuleSampler::ModuleSampler(ModuleD3D12* d3d12) : d3d12(d3d12)
+ModuleSampler::ModuleSampler(ModuleD3D12& d3d12) : d3d12(d3d12)
 {
-    assert(d3d12);
 }
 
 bool ModuleSampler::init()
 {
-    ID3D12Device5* device = d3d12->getDevice();
+    ID3D12Device5* device = d3d12.getDevice();
 
     D3D12_DESCRIPTOR_HEAP_DESC heapDesc = {};
     heapDesc.NumDescriptors = SAMPLER_COUNT;
@@ -78,7 +77,7 @@ void ModuleSampler::createDefaultSamplers()
             desc.BorderColor[0] = 1.0f; desc.BorderColor[1] = 0.0f; desc.BorderColor[2] = 1.0f; desc.BorderColor[3] = 1.0f; // magenta: stands out from the background and the texture
             desc.MinLOD = 0.0f;
             desc.MaxLOD = D3D12_FLOAT32_MAX;
-            d3d12->getDevice()->CreateSampler(&desc, getCPUHandle(f * ADDRESS_COUNT + a));
+            d3d12.getDevice()->CreateSampler(&desc, getCPUHandle(f * ADDRESS_COUNT + a));
         }
     }
 }

@@ -26,7 +26,7 @@ public:
      * @param d3d12 Provides the device, the command queue and the frame's command list.
      * @param camera Provides the view and projection matrices the primitives are drawn with.
      */
-    ModuleDebugDraw(ModuleD3D12* d3d12, ModuleCamera* camera);
+    ModuleDebugDraw(ModuleD3D12& d3d12, ModuleCamera& camera);
     ~ModuleDebugDraw() override;
 
     /** @brief Creates the debug draw pass. */
@@ -39,7 +39,7 @@ public:
     bool cleanUp() override;
 
 private:
-    ModuleD3D12* d3d12 = nullptr;
-    ModuleCamera* camera = nullptr;
+    ModuleD3D12& d3d12;
+    ModuleCamera& camera;
     std::unique_ptr<DebugDrawPass> debugDrawPass;
 };

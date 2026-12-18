@@ -10,15 +10,15 @@ class ModuleCamera;
 
 /**
  * @brief The services an exercise may use, bundled so every exercise constructor takes the same single parameter.
- * Each exercise copies the pointers it needs and documents which ones in its constructor. They all outlive the exercises.
+ * Each exercise keeps references to the ones it needs and documents which ones in its constructor. They all outlive the exercises.
  */
 struct ExerciseContext
 {
-    ModuleD3D12* d3d12 = nullptr;                       // Device, back buffer size
-    ModuleResources* resources = nullptr;               // Buffers and textures
-    ModuleShaderDescriptors* shaderDescriptors = nullptr; // Heap slots for SRVs
-    ModuleSampler* samplers = nullptr;                  // Sampler heap
-    ModuleCamera* camera = nullptr;                     // View and projection matrices
+    ModuleD3D12& d3d12;                           // Device, back buffer size
+    ModuleResources& resources;                   // Buffers and textures
+    ModuleShaderDescriptors& shaderDescriptors;   // Heap slots for SRVs
+    ModuleSampler& samplers;                      // Sampler heap
+    ModuleCamera& camera;                         // View and projection matrices
 };
 
 /**

@@ -13,11 +13,11 @@ class ViewCamera : public View
 public:
 
     /** @param camera Whose controls are shown; must outlive the view. */
-    explicit ViewCamera(ModuleCamera* camera);
+    explicit ViewCamera(ModuleCamera& camera);
 
     /** @brief Builds the Camera window; needs the ImGui frame ModuleEditor started in preRender(). */
     void render() override;
 
 private:
-    ModuleCamera* camera = nullptr;
+    ModuleCamera& camera;
 };

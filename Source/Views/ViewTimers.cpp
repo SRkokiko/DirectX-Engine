@@ -5,12 +5,10 @@
 
 #include "imgui.h"
 
-ViewTimers::ViewTimers(Clock* time) : time(time)
+ViewTimers::ViewTimers(Clock& time) : time(time)
 {
-    assert(time);
-
     // Pick up the current cap, so reopening the view doesn't change it
-    const uint32_t maxFps = time->getState().maxFps;
+    const uint32_t maxFps = time.getState().maxFps;
     limitFps = maxFps != 0;
     if (limitFps)
         targetFps = int(maxFps);
@@ -27,7 +25,7 @@ void ViewTimers::render()
         return;
     }
 
-    const TimeState& state = time->getState();
+    const TimeState& state = time.getState();
 
     // Plain history of the real frame time, in ms; it keeps recording while the simulation is stopped
     frameMsHistory[historyIndex] = float(state.frameUs) * 1e-3f;
@@ -35,16 +33,16 @@ void ViewTimers::render()
 
     ImGui::SeparatorText("Simulation");
 
-    bool playing = time->isPlaying();
+    bool playing = time.isPlaying();
     if (ImGui::Button("Play") && !playing)
-        time->play();
+        time.play();
     ImGui::SameLine();
     if (ImGui::Button("Stop") && playing)
-        time->stop();
+        time.stop();
     ImGui::SameLine();
     ImGui::BeginDisabled(playing);
     if (ImGui::Button("Step"))
-        time->step();
+        time.step();
     ImGui::EndDisabled();
     ImGui::SameLine();
     ImGui::TextUnformatted(playing ? "Playing" : "Stopped");
@@ -57,7 +55,7 @@ void ViewTimers::render()
     changed |= ImGui::SliderInt("##targetFps", &targetFps, 10, 240);
     ImGui::EndDisabled();
     if (changed)
-        time->setMaxFps(limitFps ? uint32_t(targetFps) : 0);
+        time.setMaxFps(limitFps ? uint32_t(targetFps) : 0);
 
     ImGui::Text("FPS: %.1f", state.fps);
     ImGui::PlotLines("##frameMs", frameMsHistory.data(), HISTORY_SIZE, historyIndex, "Frame time (ms)", 0.0f, FLT_MAX, ImVec2(260, 60));

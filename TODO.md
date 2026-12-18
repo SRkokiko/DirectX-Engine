@@ -7,7 +7,6 @@ Improvements to the engine's structure, code organization and habits, plus the T
 
 Small, cheap tasks: they get harder the more code builds on top of them.
 
-- [ ] **Take module dependencies by reference** (`ModuleD3D12&` instead of `ModuleD3D12*`), as the TODO in `Application.cpp` says: they are never null nor reseated.
 - [ ] **Add an `.editorconfig`** (spaces, indent size, final newline). `Application.cpp` and `Modules/Module.h` mix tabs and spaces.
 - [ ] **Raise the warning level to `/W4`** in `Engine.vcxproj`, and fix the warnings while the codebase is small. Leave `3rdParty` and the DirectXTK files out of it (or suppress them per file).
 - [ ] **Move the vendored DirectXTK files** (Keyboard, Mouse, GamePad, SimpleMath, ReadData.h, PlatformHelpers.h) and `par_shapes.h` / `debug_draw.hpp`

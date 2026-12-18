@@ -19,7 +19,7 @@ public:
     /**
      * @param d3d12 Provides the device, command queue and flush(); must outlive this module.
      */
-    explicit ModuleResources(ModuleD3D12* d3d12);
+    explicit ModuleResources(ModuleD3D12& d3d12);
 
     /** @brief Creates the command allocator and list used for upload copies. */
     bool init() override;
@@ -55,7 +55,7 @@ public:
     [[nodiscard]] ComPtr<ID3D12Resource> createTextureFromFile(const std::filesystem::path& filePath);
 
 private:
-    ModuleD3D12* d3d12 = nullptr;
+    ModuleD3D12& d3d12;
 
     ComPtr<ID3D12CommandAllocator> commandAllocator;
     ComPtr<ID3D12GraphicsCommandList> commandList;

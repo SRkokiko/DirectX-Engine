@@ -23,7 +23,7 @@ public:
     /**
      * @param d3d12 Provides the device; must outlive this module.
      */
-    explicit ModuleShaderDescriptors(ModuleD3D12* d3d12);
+    explicit ModuleShaderDescriptors(ModuleD3D12& d3d12);
 
     /** @brief Creates the shader-visible heap. */
     bool init() override;
@@ -61,7 +61,7 @@ public:
     void reset() { nextFreeSlot = 0; }
 
 private:
-    ModuleD3D12* d3d12 = nullptr;
+    ModuleD3D12& d3d12;
 
     ComPtr<ID3D12DescriptorHeap> heap;
     UINT descriptorSize = 0;

@@ -9,10 +9,10 @@ class ModuleD3D12;
 namespace ToggleListDetail
 {
     /** @brief ModuleD3D12::flush(), out of line so this header doesn't need ModuleD3D12.h. */
-    void flush(ModuleD3D12* d3d12);
+    void flush(ModuleD3D12& d3d12);
 
     /** @brief ModuleD3D12::isFrameOpen(), out of line for the same reason. */
-    bool isFrameOpen(const ModuleD3D12* d3d12);
+    bool isFrameOpen(const ModuleD3D12& d3d12);
 }
 
 /**
@@ -31,9 +31,8 @@ class ToggleList
 public:
 
     /** @param d3d12 Flushed before an instance is destroyed, since the GPU may still be using its resources. */
-    explicit ToggleList(ModuleD3D12* d3d12) : d3d12(d3d12)
+    explicit ToggleList(ModuleD3D12& d3d12) : d3d12(d3d12)
     {
-        assert(d3d12);
     }
 
     /** @brief Registers an entry; the list order is the order of the menu items and of forEach(). */
@@ -138,6 +137,6 @@ private:
     }
 
 private:
-    ModuleD3D12* d3d12 = nullptr;
+    ModuleD3D12& d3d12;
     std::vector<Entry> entries;
 };

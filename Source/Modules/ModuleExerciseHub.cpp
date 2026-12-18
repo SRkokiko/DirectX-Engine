@@ -13,9 +13,8 @@
 // Public interface
 // ---------------------------------------------------------------------------
 
-ModuleExerciseHub::ModuleExerciseHub(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleCamera* camera) : context{ d3d12, resources, shaderDescriptors, samplers, camera }, exercises(d3d12)
+ModuleExerciseHub::ModuleExerciseHub(ModuleD3D12& d3d12, ModuleResources& resources, ModuleShaderDescriptors& shaderDescriptors, ModuleSampler& samplers, ModuleCamera& camera) : context{ d3d12, resources, shaderDescriptors, samplers, camera }, exercises(d3d12)
 {
-    assert(d3d12 && resources && shaderDescriptors && samplers && camera);
 }
 
 ModuleExerciseHub::~ModuleExerciseHub()
@@ -42,11 +41,11 @@ void ModuleExerciseHub::update(const FrameTime& time)
 
 void ModuleExerciseHub::render()
 {
-    ID3D12GraphicsCommandList* commandList = context.d3d12->getCommandList();
+    ID3D12GraphicsCommandList* commandList = context.d3d12.getCommandList();
 
-    const D3D12_CPU_DESCRIPTOR_HANDLE rtv = context.d3d12->getCurrentRtvHandle();
-    const float* clearColor = &context.camera->getBackgroundColor().x;
-    const D3D12_CPU_DESCRIPTOR_HANDLE dsv = context.d3d12->getDsvHandle();
+    const D3D12_CPU_DESCRIPTOR_HANDLE rtv = context.d3d12.getCurrentRtvHandle();
+    const float* clearColor = &context.camera.getBackgroundColor().x;
+    const D3D12_CPU_DESCRIPTOR_HANDLE dsv = context.d3d12.getDsvHandle();
     commandList->OMSetRenderTargets(1, &rtv, FALSE, &dsv);
     commandList->ClearRenderTargetView(rtv, clearColor, 0, nullptr);
     commandList->ClearDepthStencilView(dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);

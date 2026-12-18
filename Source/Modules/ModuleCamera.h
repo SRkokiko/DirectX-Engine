@@ -29,7 +29,7 @@ class ModuleCamera : public Module
 public:
 
     /** @param d3d12 Provides the initial back buffer size, for the aspect ratio. */
-    explicit ModuleCamera(ModuleD3D12* d3d12);
+    explicit ModuleCamera(ModuleD3D12& d3d12);
 
     /** @brief Places the camera where the exercises used to look from and sets the initial aspect ratio. */
     bool init() override;
@@ -75,7 +75,7 @@ private:
     enum class DragMode { None, Look, Orbit };
 
 private:
-    ModuleD3D12* d3d12 = nullptr;
+    ModuleD3D12& d3d12;
     Camera camera;
 
     DragMode dragMode = DragMode::None;

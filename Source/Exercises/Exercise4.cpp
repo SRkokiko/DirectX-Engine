@@ -15,7 +15,6 @@
 
 Exercise4::Exercise4(const ExerciseContext& context) : d3d12(context.d3d12), resources(context.resources), shaderDescriptors(context.shaderDescriptors), samplers(context.samplers), camera(context.camera)
 {
-    assert(d3d12 && resources && shaderDescriptors && samplers && camera);
 }
 
 bool Exercise4::init()
@@ -51,7 +50,7 @@ void Exercise4::render(ID3D12GraphicsCommandList* commandList)
     BEGIN_EVENT(commandList, "Exercise 4");
 
     UINT width, height;
-    d3d12->getBackBufferSize(width, height);
+    d3d12.getBackBufferSize(width, height);
 
     // NOTE: ModuleExerciseHub already cleared the back buffer and the depth buffer and bound both as the render target.
 
@@ -60,11 +59,11 @@ void Exercise4::render(ID3D12GraphicsCommandList* commandList)
     commandList->SetPipelineState(pso.Get());
 
     // The heaps must be bound before setting descriptor tables: one CBV/SRV/UAV heap and one sampler heap at a time
-    ID3D12DescriptorHeap* descriptorHeaps[] = { shaderDescriptors->getHeap(), samplers->getHeap() };
+    ID3D12DescriptorHeap* descriptorHeaps[] = { shaderDescriptors.getHeap(), samplers.getHeap() };
     commandList->SetDescriptorHeaps(_countof(descriptorHeaps), descriptorHeaps);
-    commandList->SetGraphicsRootDescriptorTable(1, shaderDescriptors->getGPUHandle(textureSrvIndex));
+    commandList->SetGraphicsRootDescriptorTable(1, shaderDescriptors.getGPUHandle(textureSrvIndex));
     // Dynamic samplers: switching sampler is just pointing the table at another slot of the heap
-    commandList->SetGraphicsRootDescriptorTable(2, samplers->getGPUHandle(ModuleSampler::Filter(filter), ModuleSampler::AddressMode(addressMode)));
+    commandList->SetGraphicsRootDescriptorTable(2, samplers.getGPUHandle(ModuleSampler::Filter(filter), ModuleSampler::AddressMode(addressMode)));
 
     commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
     commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -75,8 +74,8 @@ void Exercise4::render(ID3D12GraphicsCommandList* commandList)
     commandList->RSSetScissorRects(1, &scissor);
 
     const Matrix model = Matrix::CreateScale(quadScale) * Matrix::CreateRotationX(XMConvertToRadians(rotationX));
-    const Matrix view = camera->getCamera().getView();
-    const Matrix proj = camera->getCamera().getProj();
+    const Matrix view = camera.getCamera().getView();
+    const Matrix proj = camera.getCamera().getProj();
 
     // Mirrors the vertex shader's cbuffer: the MVP matrix followed by the UV range
     struct Constants
@@ -129,7 +128,7 @@ bool Exercise4::createVertexBuffer()
         { Vector3( 1.0f, -1.0f, 0.0f), Vector2(1.0f, 1.0f) }
     };
 
-    vertexBuffer = resources->createDefaultBuffer(vertices, sizeof(vertices), D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
+    vertexBuffer = resources.createDefaultBuffer(vertices, sizeof(vertices), D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
     if (!vertexBuffer)
         return false;
 
@@ -145,14 +144,14 @@ bool Exercise4::createVertexBuffer()
 
 bool Exercise4::createTexture()
 {
-    texture = resources->createTextureFromFile("Assets/Textures/dog.dds");
+    texture = resources.createTextureFromFile("Assets/Textures/dog.dds");
     if (!texture)
         return false;
 
     texture->SetName(L"Exercise4 dog.dds");
 
     // nullptr desc: default SRV of the whole texture, all its mips
-    textureSrvIndex = shaderDescriptors->createSRV(texture.Get());
+    textureSrvIndex = shaderDescriptors.createSRV(texture.Get());
     return textureSrvIndex != ModuleShaderDescriptors::INVALID_INDEX;
 }
 
@@ -180,7 +179,7 @@ bool Exercise4::createRootSignature()
         return false;
     }
 
-    if (FAILED(d3d12->getDevice()->CreateRootSignature(0, blob->GetBufferPointer(), blob->GetBufferSize(), IID_PPV_ARGS(&rootSignature))))
+    if (FAILED(d3d12.getDevice()->CreateRootSignature(0, blob->GetBufferPointer(), blob->GetBufferSize(), IID_PPV_ARGS(&rootSignature))))
     {
         LOG_ERROR("Failed to create root signature");
         return false;
@@ -228,7 +227,7 @@ bool Exercise4::createPSO()
     psoDesc.BlendState = CD3DX12_BLEND_DESC(D3D12_DEFAULT);
     psoDesc.DepthStencilState = CD3DX12_DEPTH_STENCIL_DESC(D3D12_DEFAULT); // depth test and write enabled, LESS
 
-    if (FAILED(d3d12->getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pso))))
+    if (FAILED(d3d12.getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pso))))
     {
         LOG_ERROR("Failed to create the Exercise4 PSO");
         return false;

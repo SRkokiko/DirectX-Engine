@@ -44,11 +44,11 @@ private:
     bool createPSO();
 
 private:
-    ModuleD3D12* d3d12 = nullptr;
-    ModuleResources* resources = nullptr;
-    ModuleShaderDescriptors* shaderDescriptors = nullptr;
-    ModuleSampler* samplers = nullptr;
-    ModuleCamera* camera = nullptr;
+    ModuleD3D12& d3d12;
+    ModuleResources& resources;
+    ModuleShaderDescriptors& shaderDescriptors;
+    ModuleSampler& samplers;
+    ModuleCamera& camera;
 
     ComPtr<ID3D12Resource> vertexBuffer;
     D3D12_VERTEX_BUFFER_VIEW vertexBufferView = {};

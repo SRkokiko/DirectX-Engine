@@ -4,14 +4,13 @@
 
 #include "DirectXTex.h"
 
-ModuleResources::ModuleResources(ModuleD3D12* d3d12) : d3d12(d3d12)
+ModuleResources::ModuleResources(ModuleD3D12& d3d12) : d3d12(d3d12)
 {
-    assert(d3d12);
 }
 
 bool ModuleResources::init()
 {
-    ID3D12Device5* device = d3d12->getDevice();
+    ID3D12Device5* device = d3d12.getDevice();
 
     if (FAILED(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&commandAllocator))))
     {
@@ -55,7 +54,7 @@ ComPtr<ID3D12Resource> ModuleResources::createUploadBuffer(const void* data, siz
     desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
     ComPtr<ID3D12Resource> buffer;
-    if (FAILED(d3d12->getDevice()->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &desc,
+    if (FAILED(d3d12.getDevice()->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &desc,
         D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&buffer))))
     {
         LOG_ERROR("Failed to create upload buffer");
@@ -99,7 +98,7 @@ ComPtr<ID3D12Resource> ModuleResources::createDefaultBuffer(const void* data, si
     desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
     ComPtr<ID3D12Resource> buffer;
-    if (FAILED(d3d12->getDevice()->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &desc,
+    if (FAILED(d3d12.getDevice()->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &desc,
         D3D12_RESOURCE_STATE_COMMON, nullptr, IID_PPV_ARGS(&buffer))))
     {
         LOG_ERROR("Failed to create default buffer");
@@ -130,10 +129,10 @@ ComPtr<ID3D12Resource> ModuleResources::createDefaultBuffer(const void* data, si
     commandList->Close();
 
     ID3D12CommandList* lists[] = { commandList.Get() };
-    d3d12->getCommandQueue()->ExecuteCommandLists(1, lists);
+    d3d12.getCommandQueue()->ExecuteCommandLists(1, lists);
 
     // The upload buffer must stay alive until the copy has finished
-    d3d12->flush();
+    d3d12.flush();
 
     return buffer;
 }
@@ -183,7 +182,7 @@ ComPtr<ID3D12Resource> ModuleResources::createTextureFromFile(const std::filesys
 
     CD3DX12_HEAP_PROPERTIES defaultHeap(D3D12_HEAP_TYPE_DEFAULT);
     ComPtr<ID3D12Resource> texture;
-    if (FAILED(d3d12->getDevice()->CreateCommittedResource(&defaultHeap, D3D12_HEAP_FLAG_NONE, &desc,
+    if (FAILED(d3d12.getDevice()->CreateCommittedResource(&defaultHeap, D3D12_HEAP_FLAG_NONE, &desc,
         D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(&texture))))
     {
         LOG_ERROR("Failed to create texture '%ls'", filePath.c_str());
@@ -195,7 +194,7 @@ ComPtr<ID3D12Resource> ModuleResources::createTextureFromFile(const std::filesys
     CD3DX12_HEAP_PROPERTIES uploadHeap(D3D12_HEAP_TYPE_UPLOAD);
     CD3DX12_RESOURCE_DESC bufferDesc = CD3DX12_RESOURCE_DESC::Buffer(size);
     ComPtr<ID3D12Resource> stagingBuffer;
-    if (FAILED(d3d12->getDevice()->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &bufferDesc,
+    if (FAILED(d3d12.getDevice()->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &bufferDesc,
         D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&stagingBuffer))))
     {
         LOG_ERROR("Failed to create the staging buffer for '%ls'", filePath.c_str());
@@ -228,10 +227,10 @@ ComPtr<ID3D12Resource> ModuleResources::createTextureFromFile(const std::filesys
     // 6. Submit
     commandList->Close();
     ID3D12CommandList* lists[] = { commandList.Get() };
-    d3d12->getCommandQueue()->ExecuteCommandLists(1, lists);
+    d3d12.getCommandQueue()->ExecuteCommandLists(1, lists);
 
     // 7. Wait for the fence: the staging buffer is released when this function returns, so the copy must be done
-    d3d12->flush();
+    d3d12.flush();
 
     return texture;
 }

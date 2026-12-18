@@ -2,14 +2,13 @@
 #include "ModuleShaderDescriptors.h"
 #include "ModuleD3D12.h"
 
-ModuleShaderDescriptors::ModuleShaderDescriptors(ModuleD3D12* d3d12) : d3d12(d3d12)
+ModuleShaderDescriptors::ModuleShaderDescriptors(ModuleD3D12& d3d12) : d3d12(d3d12)
 {
-    assert(d3d12);
 }
 
 bool ModuleShaderDescriptors::init()
 {
-    ID3D12Device5* device = d3d12->getDevice();
+    ID3D12Device5* device = d3d12.getDevice();
 
     D3D12_DESCRIPTOR_HEAP_DESC heapDesc = {};
     heapDesc.NumDescriptors = MAX_DESCRIPTORS;
@@ -53,7 +52,7 @@ UINT ModuleShaderDescriptors::createSRV(ID3D12Resource* resource, const D3D12_SH
     if (index == INVALID_INDEX)
         return INVALID_INDEX;
 
-    d3d12->getDevice()->CreateShaderResourceView(resource, desc, getCPUHandle(index));
+    d3d12.getDevice()->CreateShaderResourceView(resource, desc, getCPUHandle(index));
     return index;
 }
 

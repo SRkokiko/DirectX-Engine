@@ -13,7 +13,6 @@
 
 Exercise3::Exercise3(const ExerciseContext& context) : d3d12(context.d3d12), resources(context.resources), camera(context.camera)
 {
-    assert(d3d12 && resources && camera);
 }
 
 bool Exercise3::init()
@@ -26,7 +25,7 @@ void Exercise3::render(ID3D12GraphicsCommandList* commandList)
     BEGIN_EVENT(commandList, "Exercise 3");
 
     UINT width, height;
-    d3d12->getBackBufferSize(width, height);
+    d3d12.getBackBufferSize(width, height);
 
     // NOTE: ModuleExerciseHub already cleared the back buffer and the depth buffer and bound both as the render target.
 
@@ -42,8 +41,8 @@ void Exercise3::render(ID3D12GraphicsCommandList* commandList)
     commandList->RSSetScissorRects(1, &scissor);
 
     const Matrix model = Matrix::Identity;
-    const Matrix view = camera->getCamera().getView();
-    const Matrix proj = camera->getCamera().getProj();
+    const Matrix view = camera.getCamera().getView();
+    const Matrix proj = camera.getCamera().getProj();
     const Matrix mvp = (model * view * proj).Transpose(); // SimpleMath is row-major and pre-multiplies; HLSL expects column-major, hence the transpose
 
     // Must come after SetGraphicsRootSignature: the signature defines the layout, the command list holds the values
@@ -75,7 +74,7 @@ bool Exercise3::createVertexBuffer()
         {  1.0f, -1.0f, 0.0f }, // 2: bottom right
     };
 
-    vertexBuffer = resources->createDefaultBuffer(vertices, sizeof(vertices), D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
+    vertexBuffer = resources.createDefaultBuffer(vertices, sizeof(vertices), D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
     if (!vertexBuffer)
         return false;
 
@@ -106,7 +105,7 @@ bool Exercise3::createRootSignature()
         return false;
     }
 
-    if (FAILED(d3d12->getDevice()->CreateRootSignature(0, blob->GetBufferPointer(), blob->GetBufferSize(), IID_PPV_ARGS(&rootSignature))))
+    if (FAILED(d3d12.getDevice()->CreateRootSignature(0, blob->GetBufferPointer(), blob->GetBufferSize(), IID_PPV_ARGS(&rootSignature))))
     {
         LOG_ERROR("Failed to create root signature");
         return false;
@@ -153,7 +152,7 @@ bool Exercise3::createPSO()
     psoDesc.BlendState = CD3DX12_BLEND_DESC(D3D12_DEFAULT);
     psoDesc.DepthStencilState = CD3DX12_DEPTH_STENCIL_DESC(D3D12_DEFAULT); // depth test and write enabled, LESS
 
-    if (FAILED(d3d12->getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pso))))
+    if (FAILED(d3d12.getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pso))))
     {
         LOG_ERROR("Failed to create the Exercise3 PSO");
         return false;

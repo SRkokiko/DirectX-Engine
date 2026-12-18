@@ -12,9 +12,8 @@
 // Public interface
 // ---------------------------------------------------------------------------
 
-ModuleCamera::ModuleCamera(ModuleD3D12* d3d12) : d3d12(d3d12)
+ModuleCamera::ModuleCamera(ModuleD3D12& d3d12) : d3d12(d3d12)
 {
-    assert(d3d12);
 }
 
 bool ModuleCamera::init()
@@ -22,7 +21,7 @@ bool ModuleCamera::init()
     resetPose();
 
     UINT width, height;
-    d3d12->getBackBufferSize(width, height);
+    d3d12.getBackBufferSize(width, height);
     resize(width, height);
     return true;
 }

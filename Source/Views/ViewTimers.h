@@ -14,7 +14,7 @@ class ViewTimers : public View
 public:
 
     /** @param time Source of the timings and target of the buttons; must outlive the view. */
-    explicit ViewTimers(Clock* time);
+    explicit ViewTimers(Clock& time);
 
     /** @brief Builds the Timers window; needs the ImGui frame ModuleEditor started in preRender(). */
     void render() override;
@@ -22,7 +22,7 @@ public:
 private:
     enum { HISTORY_SIZE = 120 };
 
-    Clock* time = nullptr;
+    Clock& time;
 
     bool limitFps = false;
     int  targetFps = 60;

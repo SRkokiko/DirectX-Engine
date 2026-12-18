@@ -14,18 +14,18 @@
 
 #include "imgui.h"
 
-ModuleEditor::ModuleEditor(ModuleD3D12* d3d12, ModuleExerciseHub* exerciseHub, ModuleCamera* camera, HWND hWnd, Clock* time) : d3d12(d3d12), exerciseHub(exerciseHub), camera(camera), hWnd(hWnd), time(time), views(d3d12)
+ModuleEditor::ModuleEditor(ModuleD3D12& d3d12, ModuleExerciseHub& exerciseHub, ModuleCamera& camera, HWND hWnd, Clock& time) : d3d12(d3d12), exerciseHub(exerciseHub), camera(camera), hWnd(hWnd), time(time), views(d3d12)
 {
-    assert(d3d12 && exerciseHub && camera && hWnd && time);
+    assert(hWnd);
 }
 
 ModuleEditor::~ModuleEditor() = default;
 
 bool ModuleEditor::init()
 {
-    imguiPass = std::make_unique<ImGuiPass>(d3d12->getDevice(), hWnd);
+    imguiPass = std::make_unique<ImGuiPass>(d3d12.getDevice(), hWnd);
 
-    views.add("Exercise controls", [this]() -> std::unique_ptr<View> { return std::make_unique<ViewExerciseControls>(exerciseHub->getExercises()); }, true);
+    views.add("Exercise controls", [this]() -> std::unique_ptr<View> { return std::make_unique<ViewExerciseControls>(exerciseHub.getExercises()); }, true);
     views.add("Camera", [this]() -> std::unique_ptr<View> { return std::make_unique<ViewCamera>(camera); }, true);
     views.add("ImGui demo", []() -> std::unique_ptr<View> { return std::make_unique<ViewImGuiDemo>(); });
     views.add("Timers", [this]() -> std::unique_ptr<View> { return std::make_unique<ViewTimers>(time); }, true);
@@ -50,7 +50,7 @@ void ModuleEditor::render()
 {
     if (ImGui::BeginMainMenuBar())
     {
-        exerciseHub->getExercises().drawMenu("Exercises");
+        exerciseHub.getExercises().drawMenu("Exercises");
         views.drawMenu("Views");
         ImGui::EndMainMenuBar();
     }
@@ -65,7 +65,7 @@ void ModuleEditor::render()
 
     // Registered last, so every module's ImGui calls and draws are already recorded.
     // The list is still open: ModuleD3D12::postRender() closes it
-    imguiPass->record(d3d12->getCommandList());
+    imguiPass->record(d3d12.getCommandList());
 }
 
 bool ModuleEditor::cleanUp()
@@ -74,7 +74,7 @@ bool ModuleEditor::cleanUp()
     views.destroyAll();
 
     // The backends own GPU resources (font texture, PSO), so make sure none are in flight
-    d3d12->flush();
+    d3d12.flush();
 
     imguiPass.reset();
     return true;
