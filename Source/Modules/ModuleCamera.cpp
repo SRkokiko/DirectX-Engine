@@ -14,6 +14,7 @@
 
 ModuleCamera::ModuleCamera(ModuleD3D12* d3d12) : d3d12(d3d12)
 {
+    assert(d3d12);
 }
 
 bool ModuleCamera::init()

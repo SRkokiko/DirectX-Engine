@@ -59,7 +59,14 @@ public:
      * @return Valid between preRender() and postRender(): the list is open for recording and
      * the current back buffer is in RENDER_TARGET state.
      */
-    ID3D12GraphicsCommandList* getCommandList() const { return commandList.Get(); }
+    ID3D12GraphicsCommandList* getCommandList() const
+    {
+        assert(frameOpen && "getCommandList() is only valid between preRender() and postRender()");
+        return commandList.Get();
+    }
+
+    /** @brief Whether a frame is being recorded: true between preRender() and postRender(). */
+    bool isFrameOpen() const { return frameOpen; }
 
     /**
      * @brief RTV descriptor of the back buffer currently being drawn to.
@@ -83,11 +90,19 @@ public:
 
     /** @brief The D3D12 device.
      *  @return Owned by this module; valid between init() and cleanUp(). */
-    ID3D12Device5* getDevice() const { return device.Get(); }
+    ID3D12Device5* getDevice() const
+    {
+        assert(device && "getDevice() is only valid between init() and cleanUp()");
+        return device.Get();
+    }
 
     /** @brief The direct command queue.
      *  @return Owned by this module; valid between init() and cleanUp(). */
-    ID3D12CommandQueue* getCommandQueue() const { return commandQueue.Get(); }
+    ID3D12CommandQueue* getCommandQueue() const
+    {
+        assert(commandQueue && "getCommandQueue() is only valid between init() and cleanUp()");
+        return commandQueue.Get();
+    }
 
     /** @brief Blocks until the GPU has finished everything submitted to the queue so far. */
     void flush();
@@ -131,4 +146,6 @@ private:
     HANDLE fenceEvent = nullptr;
     UINT64 fenceCounter = 0;
     UINT64 frameFenceValues[BACK_BUFFER_COUNT] = {};
+
+    bool frameOpen = false;     // Between preRender() and postRender(): the command list is open for recording
 };

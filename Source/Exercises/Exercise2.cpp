@@ -12,6 +12,7 @@
 
 Exercise2::Exercise2(const ExerciseContext& context) : d3d12(context.d3d12), resources(context.resources)
 {
+    assert(d3d12 && resources);
 }
 
 bool Exercise2::init()

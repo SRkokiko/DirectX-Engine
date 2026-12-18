@@ -4,6 +4,7 @@
 
 ModuleSampler::ModuleSampler(ModuleD3D12* d3d12) : d3d12(d3d12)
 {
+    assert(d3d12);
 }
 
 bool ModuleSampler::init()
@@ -35,11 +36,15 @@ bool ModuleSampler::cleanUp()
 
 D3D12_CPU_DESCRIPTOR_HANDLE ModuleSampler::getCPUHandle(UINT slot) const
 {
+    assert(samplerHeap && "getCPUHandle() is only valid between init() and cleanUp()");
+    assert(slot < SAMPLER_COUNT);
     return CD3DX12_CPU_DESCRIPTOR_HANDLE(samplerHeap->GetCPUDescriptorHandleForHeapStart(), slot, samplerDescriptorSize);
 }
 
 D3D12_GPU_DESCRIPTOR_HANDLE ModuleSampler::getGPUHandle(Filter filter, AddressMode addressMode) const
 {
+    assert(samplerHeap && "getGPUHandle() is only valid between init() and cleanUp()");
+    assert(filter >= 0 && filter < FILTER_COUNT && addressMode >= 0 && addressMode < ADDRESS_COUNT);
     return CD3DX12_GPU_DESCRIPTOR_HANDLE(samplerHeap->GetGPUDescriptorHandleForHeapStart(), filter * ADDRESS_COUNT + addressMode, samplerDescriptorSize);
 }
 

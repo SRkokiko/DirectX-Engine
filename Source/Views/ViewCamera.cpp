@@ -5,6 +5,7 @@
 
 ViewCamera::ViewCamera(ModuleCamera* camera) : camera(camera)
 {
+    assert(camera);
 }
 
 void ViewCamera::render()

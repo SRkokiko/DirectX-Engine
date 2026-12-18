@@ -13,6 +13,7 @@
 
 Exercise3::Exercise3(const ExerciseContext& context) : d3d12(context.d3d12), resources(context.resources), camera(context.camera)
 {
+    assert(d3d12 && resources && camera);
 }
 
 bool Exercise3::init()

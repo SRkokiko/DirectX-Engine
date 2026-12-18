@@ -5,6 +5,7 @@
 
 Exercise1::Exercise1(const ExerciseContext& context) : d3d12(context.d3d12)
 {
+    assert(d3d12);
 }
 
 void Exercise1::render(ID3D12GraphicsCommandList* commandList)

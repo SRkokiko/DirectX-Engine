@@ -8,6 +8,8 @@
 
 ModuleInput::ModuleInput(HWND hWnd)
 {
+    assert(hWnd);
+
     keyboard = std::make_unique<Keyboard>();
     mouse = std::make_unique<Mouse>();
     gamePad = std::make_unique<GamePad>();

@@ -15,6 +15,7 @@
 
 ModuleExerciseHub::ModuleExerciseHub(ModuleD3D12* d3d12, ModuleResources* resources, ModuleShaderDescriptors* shaderDescriptors, ModuleSampler* samplers, ModuleCamera* camera) : context{ d3d12, resources, shaderDescriptors, samplers, camera }, exercises(d3d12)
 {
+    assert(d3d12 && resources && shaderDescriptors && samplers && camera);
 }
 
 ModuleExerciseHub::~ModuleExerciseHub()

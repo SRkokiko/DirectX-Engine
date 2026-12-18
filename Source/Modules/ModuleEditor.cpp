@@ -16,6 +16,7 @@
 
 ModuleEditor::ModuleEditor(ModuleD3D12* d3d12, ModuleExerciseHub* exerciseHub, ModuleCamera* camera, HWND hWnd, Clock* time) : d3d12(d3d12), exerciseHub(exerciseHub), camera(camera), hWnd(hWnd), time(time), views(d3d12)
 {
+    assert(d3d12 && exerciseHub && camera && hWnd && time);
 }
 
 ModuleEditor::~ModuleEditor() = default;

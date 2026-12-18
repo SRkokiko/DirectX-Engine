@@ -7,6 +7,8 @@
 
 ViewTimers::ViewTimers(Clock* time) : time(time)
 {
+    assert(time);
+
     // Pick up the current cap, so reopening the view doesn't change it
     const uint32_t maxFps = time->getState().maxFps;
     limitFps = maxFps != 0;

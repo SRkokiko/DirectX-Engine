@@ -10,6 +10,9 @@ namespace ToggleListDetail
 {
     /** @brief ModuleD3D12::flush(), out of line so this header doesn't need ModuleD3D12.h. */
     void flush(ModuleD3D12* d3d12);
+
+    /** @brief ModuleD3D12::isFrameOpen(), out of line for the same reason. */
+    bool isFrameOpen(const ModuleD3D12* d3d12);
 }
 
 /**
@@ -30,6 +33,7 @@ public:
     /** @param d3d12 Flushed before an instance is destroyed, since the GPU may still be using its resources. */
     explicit ToggleList(ModuleD3D12* d3d12) : d3d12(d3d12)
     {
+        assert(d3d12);
     }
 
     /** @brief Registers an entry; the list order is the order of the menu items and of forEach(). */
@@ -41,6 +45,8 @@ public:
     /** @brief Creates/destroys instances to match each entry's `enabled` flag. */
     void sync()
     {
+        assert(!ToggleListDetail::isFrameOpen(d3d12) && "ToggleList::sync() while the frame's command list is open");
+
         for (Entry& entry : entries)
         {
             if (entry.enabled && !entry.instance)

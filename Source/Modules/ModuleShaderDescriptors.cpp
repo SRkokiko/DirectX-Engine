@@ -4,6 +4,7 @@
 
 ModuleShaderDescriptors::ModuleShaderDescriptors(ModuleD3D12* d3d12) : d3d12(d3d12)
 {
+    assert(d3d12);
 }
 
 bool ModuleShaderDescriptors::init()
@@ -45,6 +46,9 @@ UINT ModuleShaderDescriptors::allocateDescriptor()
 
 UINT ModuleShaderDescriptors::createSRV(ID3D12Resource* resource, const D3D12_SHADER_RESOURCE_VIEW_DESC* desc)
 {
+    // D3D12 only accepts a null resource together with a desc (a null descriptor)
+    assert((resource || desc) && "createSRV() needs a resource, or a desc for a null descriptor");
+
     const UINT index = allocateDescriptor();
     if (index == INVALID_INDEX)
         return INVALID_INDEX;
@@ -55,10 +59,14 @@ UINT ModuleShaderDescriptors::createSRV(ID3D12Resource* resource, const D3D12_SH
 
 D3D12_CPU_DESCRIPTOR_HANDLE ModuleShaderDescriptors::getCPUHandle(UINT index) const
 {
+    assert(heap && "getCPUHandle() is only valid between init() and cleanUp()");
+    assert(index < nextFreeSlot && "getCPUHandle() of a slot that wasn't allocated");
     return CD3DX12_CPU_DESCRIPTOR_HANDLE(heap->GetCPUDescriptorHandleForHeapStart(), index, descriptorSize);
 }
 
 D3D12_GPU_DESCRIPTOR_HANDLE ModuleShaderDescriptors::getGPUHandle(UINT index) const
 {
+    assert(heap && "getGPUHandle() is only valid between init() and cleanUp()");
+    assert(index < nextFreeSlot && "getGPUHandle() of a slot that wasn't allocated");
     return CD3DX12_GPU_DESCRIPTOR_HANDLE(heap->GetGPUDescriptorHandleForHeapStart(), index, descriptorSize);
 }

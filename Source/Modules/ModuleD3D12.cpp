@@ -8,6 +8,7 @@
 
 ModuleD3D12::ModuleD3D12(HWND hWnd) : hWnd(hWnd)
 {
+    assert(hWnd);
 }
 
 bool ModuleD3D12::init()
@@ -118,6 +119,9 @@ void ModuleD3D12::resize(UINT width, UINT height)
 
 void ModuleD3D12::preRender()
 {
+    assert(commandList && "preRender() before a successful init()");
+    assert(!frameOpen && "preRender() called twice without postRender()");
+
     const UINT index = swapChain->GetCurrentBackBufferIndex();
 
     // Wait until the GPU is done with the last frame that used this buffer's allocator
@@ -130,10 +134,15 @@ void ModuleD3D12::preRender()
     CD3DX12_RESOURCE_BARRIER toRenderTarget = CD3DX12_RESOURCE_BARRIER::Transition(
         backBuffers[index].Get(), D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
     commandList->ResourceBarrier(1, &toRenderTarget);
+
+    frameOpen = true;
 }
 
 void ModuleD3D12::postRender()
 {
+    assert(frameOpen && "postRender() without a matching preRender()");
+    frameOpen = false;
+
     const UINT index = swapChain->GetCurrentBackBufferIndex();
 
     CD3DX12_RESOURCE_BARRIER toPresent = CD3DX12_RESOURCE_BARRIER::Transition(
@@ -152,6 +161,8 @@ void ModuleD3D12::postRender()
 
 bool ModuleD3D12::cleanUp()
 {
+    assert(!frameOpen && "cleanUp() while a frame is being recorded");
+
     // GPU must be idle before releasing anything it may still be using
     flush();
 
@@ -183,17 +194,22 @@ bool ModuleD3D12::cleanUp()
 
 D3D12_CPU_DESCRIPTOR_HANDLE ModuleD3D12::getCurrentRtvHandle() const
 {
+    assert(swapChain && rtvHeap && "getCurrentRtvHandle() is only valid between init() and cleanUp()");
+
     // i-th RTV descriptor <-> i-th back buffer
     return CD3DX12_CPU_DESCRIPTOR_HANDLE(rtvHeap->GetCPUDescriptorHandleForHeapStart(), swapChain->GetCurrentBackBufferIndex(), rtvDescriptorSize);
 }
 
 D3D12_CPU_DESCRIPTOR_HANDLE ModuleD3D12::getDsvHandle() const
 {
+    assert(dsvHeap && "getDsvHandle() is only valid between init() and cleanUp()");
     return dsvHeap->GetCPUDescriptorHandleForHeapStart();
 }
 
 void ModuleD3D12::getBackBufferSize(UINT& width, UINT& height) const
 {
+    assert(swapChain && "getBackBufferSize() is only valid between init() and cleanUp()");
+
     DXGI_SWAP_CHAIN_DESC1 desc;
     swapChain->GetDesc1(&desc);
     width = desc.Width;

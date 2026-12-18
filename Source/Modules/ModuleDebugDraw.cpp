@@ -7,6 +7,7 @@
 
 ModuleDebugDraw::ModuleDebugDraw(ModuleD3D12* d3d12, ModuleCamera* camera) : d3d12(d3d12), camera(camera)
 {
+    assert(d3d12 && camera);
 }
 
 ModuleDebugDraw::~ModuleDebugDraw() = default;

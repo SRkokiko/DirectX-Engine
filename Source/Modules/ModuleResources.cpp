@@ -6,6 +6,7 @@
 
 ModuleResources::ModuleResources(ModuleD3D12* d3d12) : d3d12(d3d12)
 {
+    assert(d3d12);
 }
 
 bool ModuleResources::init()
@@ -38,6 +39,8 @@ bool ModuleResources::cleanUp()
 
 ComPtr<ID3D12Resource> ModuleResources::createUploadBuffer(const void* data, size_t size)
 {
+    assert(size > 0);
+
     D3D12_HEAP_PROPERTIES heapProps = {};
     heapProps.Type = D3D12_HEAP_TYPE_UPLOAD;
 
@@ -79,6 +82,9 @@ ComPtr<ID3D12Resource> ModuleResources::createUploadBuffer(const void* data, siz
 
 ComPtr<ID3D12Resource> ModuleResources::createDefaultBuffer(const void* data, size_t size, D3D12_RESOURCE_STATES finalState)
 {
+    assert(commandList && "createDefaultBuffer() before init()");
+    assert(size > 0);
+
     D3D12_HEAP_PROPERTIES heapProps = {};
     heapProps.Type = D3D12_HEAP_TYPE_DEFAULT;
 
@@ -134,6 +140,8 @@ ComPtr<ID3D12Resource> ModuleResources::createDefaultBuffer(const void* data, si
 
 ComPtr<ID3D12Resource> ModuleResources::createTextureFromFile(const std::filesystem::path& filePath)
 {
+    assert(commandList && "createTextureFromFile() before init()");
+
     // 1. Load the image, picking the loader from the extension (WIC needs COM, initialized in wWinMain)
     ScratchImage image;
     const std::filesystem::path ext = filePath.extension();

@@ -15,6 +15,7 @@
 
 Exercise4::Exercise4(const ExerciseContext& context) : d3d12(context.d3d12), resources(context.resources), shaderDescriptors(context.shaderDescriptors), samplers(context.samplers), camera(context.camera)
 {
+    assert(d3d12 && resources && shaderDescriptors && samplers && camera);
 }
 
 bool Exercise4::init()
