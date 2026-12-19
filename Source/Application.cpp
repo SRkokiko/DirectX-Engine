@@ -61,17 +61,17 @@ Application::~Application()
  
 bool Application::init()
 {
-	bool ret = true;
+    bool ret = true;
 
     Timer initTimer;
     initTimer.start();
 
-	for(auto it = modules.begin(); it != modules.end() && ret; ++it)
-		ret = (*it)->init();
+    for(auto it = modules.begin(); it != modules.end() && ret; ++it)
+        ret = (*it)->init();
 
     clock.markInitDone(initTimer.stop());
 
-	return ret;
+    return ret;
 }
 
 void Application::update()
@@ -107,11 +107,11 @@ void Application::resize(unsigned width, unsigned height)
 
 bool Application::cleanUp()
 {
-	bool ret = true;
+    bool ret = true;
 
-	// Every module is cleaned up even if one fails, or the ones registered before it would leak their GPU objects
-	for (auto it = modules.rbegin(); it != modules.rend(); ++it)
-		ret &= (*it)->cleanUp();
+    // Every module is cleaned up even if one fails, or the ones registered before it would leak their GPU objects
+    for (auto it = modules.rbegin(); it != modules.rend(); ++it)
+        ret &= (*it)->cleanUp();
 
-	return ret;
+    return ret;
 }

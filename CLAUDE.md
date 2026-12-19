@@ -7,6 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Keep VS filters mirroring disk folders; include subfolder headers as `"Modules/X.h"` (`Source` is an include dir) and keep `.cpp` names unique (shared obj dir). Files inside a folder include their siblings without the prefix.
 - `Game/`: runtime working directory (`WinPixEventRuntime.dll`, `Assets/`).
 - `TODO.md`: planned structural improvements. Entries that come from a `TODO` comment name its file: remove the comment and the entry together when done.
+- `.editorconfig`: 4-space indentation and a final newline for code and shaders; no tabs (except the VS-generated `Resource.h`). Line endings are mixed (mostly CRLF) and not enforced.
 
 ## Build & run
 - Windows only, Visual Studio 2022 (toolset v143), C++20, x64 only. Solution: `Source/Engine.sln` (projects: `Engine`, `DirectXTex`; configs Debug|x64, Release|x64).

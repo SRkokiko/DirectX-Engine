@@ -12,13 +12,13 @@ class Application
 {
 public:
 
-	Application(int argc, wchar_t** argv, void* hWnd);
-	~Application();
+    Application(int argc, wchar_t** argv, void* hWnd);
+    ~Application();
 
-	bool         init();
-	void         update();
-	void         resize(unsigned width, unsigned height);
-	bool         cleanUp();
+    bool         init();
+    void         update();
+    void         resize(unsigned width, unsigned height);
+    bool         cleanUp();
 
     // Skips the whole frame (update and render); used while the window is minimized.
     // Not the Play/Stop of the simulation, which is Clock::play()/stop() and keeps rendering.
